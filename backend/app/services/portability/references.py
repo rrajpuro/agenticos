@@ -22,6 +22,11 @@ class ResourcePin:
     is_key: bool = False
     parent_id: UUID | None = None
     source_number: int | None = None
+    table_id_path: BundlePath | None = None
+
+    @property
+    def uses_version_number(self) -> bool:
+        return self.source_number is not None or self.table_id_path is not None
 
     @property
     def bundle_key(self) -> str:
@@ -162,10 +167,20 @@ def schema_resource_pins(
                     )
                 parent_id = UUID(parent_value)
             if resource == "table_version":
-                if type(value) is not int or parent_id is None or value < 1:
+                if (
+                    type(value) is not int
+                    or value < 1
+                    or parent_id is None
+                    or not isinstance(parent_field, str)
+                ):
                     raise ValueError("A table version requires its table and a positive number")
                 found.append(
-                    ResourcePin(path, BundleResourceKind.TABLE, parent_id, source_number=value)
+                    ResourcePin(
+                        path,
+                        BundleResourceKind.TABLE,
+                        parent_id,
+                        table_id_path=(*path[:-1], parent_field),
+                    )
                 )
                 return
             values: list[tuple[str | int | None, JsonValue]]

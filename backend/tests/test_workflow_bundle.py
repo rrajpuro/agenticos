@@ -1,5 +1,6 @@
 """Workflow resource pins are owned schema paths, not UUID-shaped application data."""
 
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
@@ -166,9 +167,16 @@ def test_malformed_resource_ids_are_domain_errors_without_leaking_input() -> Non
     assert "bad-reference" not in str(error.value)
 
 
+@pytest.mark.security
 def test_reused_table_binding_tracks_the_destination_schema_and_skips_as_a_whole() -> None:
-    from app.schemas.resource_bundle import BundleContentLayer, BundleDestination, BundleResource
-    from app.services.portability.contracts import references_for
+    from app.core.exceptions import BadRequestError
+    from app.schemas.resource_bundle import (
+        BundleContentLayer,
+        BundleDestination,
+        BundleResource,
+        ResourceBundle,
+    )
+    from app.services.portability.contracts import references_for, verify_references
     from app.services.portability.mapping import rebind_definition
 
     source, target = uuid4(), uuid4()
@@ -207,6 +215,89 @@ def test_reused_table_binding_tracks_the_destination_schema_and_skips_as_a_whole
         rebind_definition(resource, {key: None}, omit=workflow_omissions(content)).definition
     )
     assert removed.graph is not None and removed.graph.bindings == ()
+
+    table = BundleResource(key=key, kind=BundleResourceKind.TABLE, source_id=source, name="Table")
+    duplicate = table.model_copy(update={"key": "table/duplicate"})
+    identity_ref, version_ref = resource.references
+    split = resource.model_copy(
+        update={
+            "references": (identity_ref, version_ref.model_copy(update={"target": duplicate.key}))
+        }
+    )
+    with pytest.raises(BadRequestError, match="must reference the same table"):
+        verify_references(ResourceBundle(roots=(split.key,), resources=(split, table, duplicate)))
+
+
+@pytest.mark.anyio
+async def test_workflow_export_keeps_one_table_dependency_for_stored_schema_versions(
+    mock_db_session: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core.permissions import AuthContext
+    from app.schemas.resource_bundle import BundleContentLayer, BundleDownloadCreate
+    from app.schemas.workflow import WorkflowSettings
+    from app.services.portability import PortabilityService
+    from app.services.portability.documents import parse_document
+
+    workflow_id, table_id = uuid4(), uuid4()
+    action = node("table.record.get", {"table": {"table_id": str(table_id), "schema_version": 2}})
+    output = node("core.output", {})
+    graph = WorkflowGraph(
+        entry_node_id=action.id,
+        nodes=(action, output),
+        bindings=(
+            Binding(
+                target_node_id=output.id,
+                target_field="result",
+                source=TableIORef(table_id=table_id, schema_version=3),
+            ),
+        ),
+    )
+    monkeypatch.setattr(
+        "app.services.portability.sources.WorkflowRegistryService.get",
+        AsyncMock(
+            return_value=SimpleNamespace(
+                id=workflow_id,
+                name="Lookup",
+                description=None,
+                tags=[],
+                settings=WorkflowSettings(),
+                draft_graph=graph,
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        "app.services.portability.sources.VirtualTableService.describe_table",
+        AsyncMock(return_value=SimpleNamespace(id=table_id, name="Records", schema_version=4)),
+    )
+    ctx = AuthContext(user_id=uuid4(), organization_id=uuid4(), role="owner")
+    service = PortabilityService(mock_db_session)
+    preview = await service.export_resource(
+        ctx, BundleResourceKind.WORKFLOW, workflow_id, metadata_only=True
+    )
+    (root_key,) = preview.bundle.roots
+    download = await service.download_workflow(
+        ctx,
+        workflow_id,
+        BundleDownloadCreate(
+            file_format="json", resources={root_key: frozenset({BundleContentLayer.DEFINITION})}
+        ),
+    )
+    bundle = parse_document(download.decode())
+    root, table = bundle.resources
+    assert table.kind == BundleResourceKind.TABLE
+    assert table.name == "Records"
+    assert table.source_version is None
+    assert {ref.target for ref in root.references} == {table.key}
+    assert [ref.destination_field for ref in root.references].count("version_number") == 2
+    content = WorkflowContent.model_validate(root.definition)
+    assert content.graph is not None
+    assert content.graph.nodes[0].config["table"] == {
+        "table_id": str(table_id),
+        "schema_version": 2,
+    }
+    binding = content.graph.bindings[0].source
+    assert isinstance(binding, TableIORef) and binding.schema_version == 3
+    await service.preview_document(ctx, download.decode(), workflow=True)
 
 
 @pytest.mark.anyio
@@ -268,10 +359,9 @@ def test_table_action_config_has_owned_table_and_version_references(kind: str) -
         name="Table action", graph=WorkflowGraph(entry_node_id=step.id, nodes=(step,))
     )
     pins = workflow_pins(content)
-    assert [(pin.kind, pin.source_id, pin.source_number) for pin in pins] == [
-        (BundleResourceKind.TABLE, source, None),
-        (BundleResourceKind.TABLE, source, 2),
-    ]
+    table_id, schema_version = pins
+    assert all(pin.kind == BundleResourceKind.TABLE and pin.source_id == source for pin in pins)
+    assert schema_version.table_id_path == table_id.path
     assert set(workflow_omissions(content).values()) == {("graph", "nodes", 0, "config", "table")}
     resource = BundleResource(
         key="workflow/table",

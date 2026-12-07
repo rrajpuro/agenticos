@@ -104,7 +104,7 @@ def _workflow_pins(content: WorkflowContent) -> tuple[ResourcePin, ...]:
                     ("graph", "bindings", index, "source", "schema_version"),
                     BundleResourceKind.TABLE,
                     binding.source.table_id,
-                    source_number=binding.source.schema_version,
+                    table_id_path=("graph", "bindings", index, "source", "table_id"),
                 )
             )
     return tuple(found)

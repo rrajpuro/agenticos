@@ -84,7 +84,7 @@ def references_for(model: BaseModel) -> tuple[tuple[BundleReference, ResourcePin
                 path=pin.path,
                 target=pin.bundle_key,
                 is_key=pin.is_key,
-                destination_field="version_number" if pin.source_number is not None else "id",
+                destination_field="version_number" if pin.uses_version_number else "id",
             ),
             pin,
         )
@@ -127,6 +127,14 @@ def verify_references(bundle: ResourceBundle) -> None:
                 raise BadRequestError(
                     message="A reference must identify the resource and version declared by its schema"
                 )
+            # The source schema number lives in the binding. One destination
+            # table supplies both the new ID and its current schema number.
+            if pin.table_id_path is not None:
+                table = declared.get((pin.table_id_path, False))
+                if table is None or table.target != reference.target:
+                    raise BadRequestError(
+                        message="A table ID and its schema version must reference the same table"
+                    )
 
 
 def owner_key(bundle: ResourceBundle, resource: BundleResource) -> str:

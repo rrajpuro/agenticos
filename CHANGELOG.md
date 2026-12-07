@@ -19,6 +19,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Fixed
+
+- Export workflow bundles that reference virtual tables, including drafts with multiple
+  bindings to the same table at different schema versions.
+
 ## [1.112.0] - 2026-12-07
 
 ### Added

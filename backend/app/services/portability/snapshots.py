@@ -35,7 +35,7 @@ def agent_snapshot(spec: AgentSpec, *, source_id: UUID | None = None) -> Resourc
                 path=pin.path,
                 target=key,
                 is_key=pin.is_key,
-                destination_field="version_number" if pin.source_number is not None else "id",
+                destination_field="version_number" if pin.uses_version_number else "id",
             )
         )
         if key == root_key:
