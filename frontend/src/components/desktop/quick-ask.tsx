@@ -876,10 +876,14 @@ export function QuickAsk({
             type="button"
             onClick={stopGeneration}
             disabled={isStopping}
-            aria-label={tInput("stopGenerating")}
+            aria-label={tInput(isStopping ? "stopping" : "stopGenerating")}
             className="text-muted-foreground hover:bg-muted hover:text-foreground shrink-0 rounded-lg p-2 disabled:opacity-50"
           >
-            <Square className="size-4" aria-hidden />
+            {isStopping ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <Square className="size-4" aria-hidden />
+            )}
           </button>
         ) : (
           <button
