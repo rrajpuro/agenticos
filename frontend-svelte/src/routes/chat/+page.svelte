@@ -59,6 +59,7 @@
   let hasEarlier = $state(false);
   let loadingEarlier = $state(false);
   let draft = $state("");
+  let submitError = $state("");
   let busy = $state(false);
   let stopping = $state(false);
   let live = $state<LiveTurn | null>(null);
@@ -78,7 +79,9 @@
   const shown = $derived(live && live.id === selected ? live : null);
   const empty = $derived(!selected && !shown);
   const readonly = $derived(
-    meta?.is_archived || meta?.share_permission === "view",
+    meta?.is_archived ||
+      meta?.share_permission === "view" ||
+      meta?.origin === "routine",
   );
   const canWrite = $derived(
     !readonly &&
@@ -113,13 +116,9 @@
     };
     measure();
     mq.addEventListener("change", measure);
-    try {
-      const saved = localStorage.getItem("agenticos.svelte.theme");
-      if (saved === "dark" || saved === "light") theme = saved;
-    } catch {
-      /* Browser storage is optional. */
-    }
-    document.documentElement.dataset.theme = theme;
+    const initialTheme = document.documentElement.dataset.theme;
+    if (initialTheme === "light" || initialTheme === "dark")
+      theme = initialTheme;
     void loadAgents();
     return () => {
       disposed = true;
@@ -137,11 +136,13 @@
       hasEarlier = false;
       autoFollow = true;
       draft = "";
+      submitError = "";
       messages = [];
       meta = null;
       if (id && adopted === id) {
         adopted = "";
         historyLoading = false;
+        if (!busy) void loadHistory(id, true);
         return;
       }
       if (id) void loadHistory(id);
@@ -158,12 +159,14 @@
 
   function setPreferred() {
     const mostRecent = meta?.agents?.[0]?.id;
-    agentId =
-      mostRecent && agents.some((a) => a.id === mostRecent)
+    if (mostRecent) {
+      agentId = agents.some((agent) => agent.id === mostRecent)
         ? mostRecent
-        : mostRecent
-          ? ""
-          : (agents.find((a) => a.is_starter)?.id ?? agents[0]?.id ?? "");
+        : "";
+    } else {
+      agentId =
+        agents.find((agent) => agent.is_starter)?.id ?? agents[0]?.id ?? "";
+    }
   }
   async function loadAgents() {
     agentsLoading = true;
@@ -222,9 +225,9 @@
   async function earlier() {
     const first = messages[0];
     if (!selected || !first || loadingEarlier) return;
-    const id = selected,
-      version = historyVersion,
-      previous = scroller.scrollHeight;
+    const id = selected;
+    const version = historyVersion;
+    const previous = scroller.scrollHeight;
     loadingEarlier = true;
     try {
       const result = await api<PageResult<Message>>(historyPath(id, first.id));
@@ -251,6 +254,7 @@
       if (!id && !busy) {
         live = null;
         draft = "";
+        submitError = "";
         setPreferred();
       }
       return;
@@ -276,12 +280,13 @@
     }
   }
   async function send() {
-    const prompt = draft.trim(),
-      org = session.activeOrg?.id,
-      agent = activeAgent;
+    const prompt = draft.trim();
+    const org = session.activeOrg?.id;
+    const agent = activeAgent;
     if (!prompt || !org || !agent || busy || !canWrite) return;
-    const key = correlationId(),
-      id = selected;
+    const key = correlationId();
+    const id = selected;
+    submitError = "";
     live = {
       key,
       id,
@@ -368,8 +373,15 @@
         live.activity = "Finishing…";
         break;
       case "error":
-        live.error = event.text;
-        if (!live.sent) draft = live.prompt;
+        if (live.sent) {
+          live.error = event.text;
+        } else {
+          if (live.id === selected) {
+            draft = live.prompt;
+            submitError = event.text;
+          }
+          live = null;
+        }
         finish();
         break;
       case "ready":
@@ -509,7 +521,7 @@
       <span>
         <span class="status-dot"></span>{busy
           ? "Turn in progress"
-          : "Workspace"}
+          : session.user?.full_name || "Signed in"}
       </span><span class="key-hint">
         Enter to send <i></i> Shift + Enter for a new line
       </span>
@@ -525,7 +537,9 @@
       No published agents are available to run in this workspace.
     </p>{/if}
   {#if readonly}<p class="notice">This conversation is read-only.</p>{/if}
-  {#if shown?.error}<p class="notice error" role="alert">{shown.error}</p>{/if}
+  {#if submitError || shown?.error}<p class="notice error" role="alert">
+      {submitError || shown?.error}
+    </p>{/if}
   {#if busy && !shown}<p class="notice">
       Another conversation is receiving a response.
     </p>{/if}

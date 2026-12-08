@@ -66,7 +66,9 @@ export function readFrame(raw: string): TurnEvent | null {
       return {
         type: "error",
         text:
-          "message" in data && typeof data.message === "string"
+          "message" in data &&
+          typeof data.message === "string" &&
+          data.message.trim()
             ? data.message
             : "The agent could not complete this turn.",
       };

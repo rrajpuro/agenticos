@@ -22,6 +22,7 @@ export interface Conversation {
   updated_at?: string | null;
   agents?: { id: string; name: string }[];
   is_archived?: boolean;
+  origin?: "api" | "workflow" | "routine" | null;
   share_permission?: string | null;
   running_run_ids?: string[];
 }
@@ -84,5 +85,6 @@ export function correlationId() {
 }
 
 export function errorText(cause: unknown) {
-  return cause instanceof Error ? cause.message : "The request failed.";
+  if (cause instanceof Error && cause.message.trim()) return cause.message;
+  return "The request failed. Check your connection and try again.";
 }

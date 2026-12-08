@@ -1,5 +1,11 @@
 import { afterEach, expect, it, mock } from "bun:test";
-import { chatListPath, historyPath, sessionDay, socketUrl } from "./model.ts";
+import {
+  chatListPath,
+  errorText,
+  historyPath,
+  sessionDay,
+  socketUrl,
+} from "./model.ts";
 import { openTurn, readFrame, type TurnEvent } from "./turn.ts";
 
 it("scopes a socket to the chosen tenant without a token in its URL", () => {
@@ -62,6 +68,13 @@ it("distinguishes streaming, run finalization, and the server becoming available
     type: "error",
     text: "Access denied",
   });
+  expect(frame("error", { message: "" })).toEqual({
+    type: "error",
+    text: "The agent could not complete this turn.",
+  });
+  expect(errorText(new DOMException("", "TimeoutError"))).toContain(
+    "try again",
+  );
   expect(frame("text_delta", { content: 3 })).toBeNull();
   expect(frame("unhandled")).toBeNull();
 });

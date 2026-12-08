@@ -35,6 +35,8 @@
   let loading = $state(true);
   let error = $state("");
   let request = 0;
+  let fetched = $state(0);
+  let previousQuery = "";
   let retry = $state(0);
   const now = new Date();
   const buckets = $derived(
@@ -53,7 +55,7 @@
     error = "";
     try {
       const page = await api<PageResult<Conversation>>(
-        chatListPath(value, append ? rows.length : 0),
+        chatListPath(value, append ? fetched : 0),
         { signal },
       );
       if (version !== request) return;
@@ -65,6 +67,8 @@
           ]
         : page.items;
       total = page.total;
+      fetched = append ? fetched + page.items.length : page.items.length;
+      if (!page.items.length) total = fetched;
     } catch (cause) {
       if (version === request && !signal?.aborted) error = errorText(cause);
     } finally {
@@ -76,6 +80,13 @@
     refresh;
     retry;
     const version = ++request;
+    if (value !== previousQuery) {
+      previousQuery = value;
+      rows = [];
+      total = 0;
+      loading = true;
+      error = "";
+    }
     const abort = new AbortController();
     const timer = window.setTimeout(
       () => untrack(() => void fetchList(value, false, version, abort.signal)),
@@ -100,7 +111,7 @@
     <button class="new-session" onclick={() => onselect(null)}>
       <SquarePen size={16} strokeWidth={1.8} /> New session
     </button>
-    <label class="search">
+    <div class="search">
       <Search size={15} aria-hidden="true" />
       <input
         aria-label="Search sessions"
@@ -110,7 +121,7 @@
       {#if query}<button aria-label="Clear search" onclick={() => (query = "")}>
           <X size={13} />
         </button>{/if}
-    </label>
+    </div>
   </div>
   <nav class="session-rows" aria-label="Conversations" aria-busy={loading}>
     {#if error}
@@ -141,7 +152,7 @@
         {/each}
       {/if}
     {/each}
-    {#if rows.length && rows.length < total}
+    {#if rows.length && fetched < total}
       <button
         class="more"
         disabled={loading}
