@@ -39,6 +39,7 @@ import {
   useChatBandsStore,
   useChatSidebarStore,
   useConversationStore,
+  useThemeStore,
   useWorkingStore,
   useOrgStore,
 } from "@/stores";
@@ -1363,6 +1364,29 @@ describe("sidebar layout previews", () => {
 });
 
 describe("the list's default fold", () => {
+  it("opens wide preview chats and preserves an explicit fold when changing designs", async () => {
+    useChatListPreferencesStore.setState({ expandedByUser: {} });
+    const bounds = vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(0, 0, 1440, 900));
+    try {
+      mount(false, true);
+      await screen.findByRole("button", { name: "Expand conversations sidebar" });
+      act(() => useThemeStore.getState().setDesignPreview(true));
+      const collapse = await screen.findByRole("button", {
+        name: "Collapse conversations sidebar",
+      });
+      expect(useChatListPreferencesStore.getState().expandedByUser).toEqual({});
+      await userEvent.click(collapse);
+      act(() => useThemeStore.getState().setDesignPreview(false));
+      act(() => useThemeStore.getState().setDesignPreview(true));
+      expect(screen.getByRole("button", { name: "Expand conversations sidebar" })).toBeVisible();
+    } finally {
+      act(() => useThemeStore.getState().setDesignPreview(false));
+      bounds.mockRestore();
+    }
+  });
+
   it("opens on the rail until the reader opens the list, and remembers each choice", async () => {
     useChatListPreferencesStore.setState({ expandedByUser: {} });
     const view = mount();

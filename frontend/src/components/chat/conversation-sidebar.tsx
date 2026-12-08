@@ -49,6 +49,7 @@ import {
   useAgentSelectionStore,
   useChatBandsStore,
   useChatSidebarStore,
+  useThemeStore,
   useWorkingStore,
 } from "@/stores";
 import {
@@ -1157,8 +1158,9 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
   );
   const setGrouped = useChatListPreferencesStore((state) => state.setGrouped);
   const reader = userId ?? "";
+  const preview = useThemeStore((state) => state.designPreview);
   const isCollapsed = !useChatListPreferencesStore(
-    (state) => state.expandedByUser[reader] ?? false,
+    (state) => state.expandedByUser[reader] ?? preview,
   );
   const setExpanded = useChatListPreferencesStore((state) => state.setExpanded);
   const [searchOpen, setSearchOpen] = useState(false);
