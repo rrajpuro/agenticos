@@ -17060,6 +17060,7 @@
     "reducedMotion": "Tắt khi giảm chuyển động đang bật"
   },
   "appearance": {
+    "openSvelte": "Mở bảng điều khiển Svelte mới",
     "designPreview": "Dùng thử thiết kế mới",
     "designPreviewHint": "Sử dụng giao diện điều hướng và trò chuyện mới trong trình duyệt này.",
     "description": "Chủ đề, kiểu và ngôn ngữ theo tài khoản; hiệu ứng chuyển động chỉ trong trình duyệt này.",

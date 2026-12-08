@@ -1,3 +1,5 @@
+import { PublicConfigProvider } from "@/components/public-config/public-config-provider";
+import { DEFAULT_PUBLIC_CONFIG } from "@/lib/public-config";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,6 +30,19 @@ beforeEach(() => {
 });
 
 describe("AppearanceSettings", () => {
+  it("opens the installed Svelte console instead of showing the local layout switch", () => {
+    render(
+      <PublicConfigProvider config={{ ...DEFAULT_PUBLIC_CONFIG, svelteFrontendEnabled: true }}>
+        <AppearanceSettings />
+      </PublicConfigProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Open the new Svelte console" })).toHaveAttribute(
+      "href",
+      "/svelte/chat",
+    );
+    expect(screen.queryByRole("switch", { name: "Preview the new design" })).toBeNull();
+  });
+
   it("offers a labelled, keyboard-operable switch to enter and leave the new design", async () => {
     render(<AppearanceSettings />);
     const toggle = screen.getByRole("switch", { name: "Preview the new design" });

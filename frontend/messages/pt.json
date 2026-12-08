@@ -16983,6 +16983,7 @@
     "reducedMotion": "Desligado enquanto a redução de movimento estiver ativada"
   },
   "appearance": {
+    "openSvelte": "Abrir a nova consola Svelte",
     "designPreview": "Experimentar o novo design",
     "designPreviewHint": "Use a nova navegação e o novo chat neste navegador.",
     "description": "Tema, estilo e idioma seguem sua conta; as animações ficam neste navegador.",

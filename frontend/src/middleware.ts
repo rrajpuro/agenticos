@@ -93,9 +93,41 @@ function withContentSecurityPolicy(response: NextResponse, csp: string): NextRes
   return response;
 }
 
+/** Route ordinary console entries to the preferred frontend. Classic owns deep links. */
+function frontendChoice(request: NextRequest): NextResponse | null {
+  if (request.method !== "GET") return null;
+  const { pathname, searchParams } = request.nextUrl;
+  const returning = pathname === "/classic";
+  let path: string;
+  if (returning) {
+    path = searchParams.get("to") === "login" ? "/login" : "/chat";
+  } else {
+    if (request.cookies.get("agenticos-frontend")?.value !== "svelte") return null;
+    const locale = localePrefixOf(pathname);
+    const plain = (locale ? pathname.slice(locale.length + 1) : pathname) || "/";
+    if (!["/", "/login", "/chat"].includes(plain)) return null;
+    if ([...searchParams.keys()].some((key) => plain !== "/chat" || key !== "id")) return null;
+    path = plain === "/" ? "/svelte" : `/svelte${plain}`;
+  }
+  const id = searchParams.get("id");
+  if (id && path.endsWith("/chat")) path += `?${new URLSearchParams({ id })}`;
+  // Relative Location preserves the browser's public origin behind a TLS proxy.
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: { Location: path, "Cache-Control": "private, no-store" },
+  });
+  if (returning) response.cookies.delete("agenticos-frontend");
+  return response;
+}
+
 export default function middleware(request: NextRequest): NextResponse {
   const nonce = generateNonce();
-  const { value: csp } = contentSecurityPolicyHeader(readPublicConfig(process.env), nonce);
+  const publicConfig = readPublicConfig(process.env);
+  const { value: csp } = contentSecurityPolicyHeader(publicConfig, nonce);
+  if (publicConfig.svelteFrontendEnabled) {
+    const choice = frontendChoice(request);
+    if (choice) return withContentSecurityPolicy(choice, csp);
+  }
 
   const restored = restorePickedLocale(request);
   if (restored) return withContentSecurityPolicy(restored, csp);

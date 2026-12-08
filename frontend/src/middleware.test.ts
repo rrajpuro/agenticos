@@ -148,3 +148,43 @@ describe("the content security policy", () => {
     expect(nonceOf(first)).not.toBe(nonceOf(second));
   });
 });
+
+describe("the optional Svelte frontend", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  function route(path: string, method = "GET", selected = true) {
+    return middleware(
+      new NextRequest(new URL(path, "https://agenticos.test"), {
+        method,
+        headers: selected ? { cookie: "agenticos-frontend=svelte" } : {},
+      }),
+    );
+  }
+
+  it("honours only an enabled deployment and an explicit browser choice", () => {
+    expect(redirectedTo(route("/chat"))).toBeNull();
+    vi.stubEnv("SVELTE_FRONTEND_ENABLED", "true");
+    expect(redirectedTo(route("/chat", "GET", false))).toBeNull();
+    for (const [from, to] of [
+      ["/", "/svelte"],
+      ["/pl", "/svelte"],
+      ["/login", "/svelte/login"],
+      ["/pl/chat?id=one", "/svelte/chat?id=one"],
+    ] as const) {
+      expect(route(from).headers.get("location")).toBe(to);
+    }
+    for (const path of ["/login?returnTo=/settings", "/chat?project=p", "/agents"]) {
+      expect(redirectedTo(route(path))).toBeNull();
+    }
+    expect(redirectedTo(route("/login", "POST"))).toBeNull();
+  });
+
+  it("returns to the requested Classic chat and clears the preference", () => {
+    vi.stubEnv("SVELTE_FRONTEND_ENABLED", "true");
+    const back = route("/classic?to=chat&id=one");
+    expect(back.headers.get("location")).toBe("/chat?id=one");
+    expect(back.cookies.get("agenticos-frontend")?.value).toBe("");
+    expect(route("/classic?to=login").headers.get("location")).toBe("/login");
+    expect(route("/classic?to=https://elsewhere.test").headers.get("location")).toBe("/chat");
+  });
+});

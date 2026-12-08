@@ -1,5 +1,5 @@
 ---
-source_sha: "ed759912ccba"
+source_sha: "8e01e5235810"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -228,7 +228,9 @@ Wyszukiwanie rozmów obejmuje tytuły i indeksowaną treść wiadomości, także
 
 ## Wygląd i zachowanie konsoli { #console-experience }
 
-Aby wypróbować nową nawigację i nowy widok czatu, otwórz **Wygląd** w menu konta i włącz opcję **Wypróbuj nowy wygląd**. Przełącznik znajdziesz także w **Ustawienia → Profil → Wygląd**. Zmiana działa od razu i zapisuje się w tej przeglądarce. Wyłącz tę opcję, aby wrócić do klasycznego układu.
+Jeśli wdrożenie udostępnia tylko klasyczną konsolę, aby wypróbować nową nawigację i nowy widok czatu, otwórz **Wygląd** w menu konta i włącz opcję **Wypróbuj nowy wygląd**. Przełącznik znajdziesz także w **Ustawienia → Profil → Wygląd**. Zmiana działa od razu i zapisuje się w tej przeglądarce. Wyłącz tę opcję, aby wrócić do klasycznego układu.
+
+Jeśli wdrożenie udostępnia oddzielną konsolę Svelte, wybierz **Otwórz nową konsolę Svelte** na stronie logowania lub w sekcji **Wygląd**. Zachowasz konto i obszar roboczy. Po przełączeniu z czatu otworzy się ta sama rozmowa. W Svelte wybierz **Return to Classic**, aby wrócić. Przeglądarka zapamięta wybór.
 
 Administrator instalacji wybiera dostępność w **menu konta → Administracja → Instalacja → Wygląd i nazwa**. Administrator organizacji ustawia wartości początkowe w jej ustawieniach **AI i usługi**. Każdy członek może je zmienić w **Ustawienia → Profil**, tylko dla bieżącego obszaru roboczego. **Podgląd skrzynki**, **Propozycje wiadomości**, **Powitanie** i **Podpowiedzi funkcji** są niezależne. Element wyłączony dla instalacji pozostaje niedostępny; członek może natomiast zmienić ustawienie domyślne organizacji. Motyw, styl i język nadal dotyczą całego konta.
 

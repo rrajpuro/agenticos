@@ -1,3 +1,4 @@
+import { readPublicConfig } from "@/lib/public-config";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
@@ -24,6 +25,19 @@ export async function generateMetadata({
   });
 }
 
-export default function LoginPage() {
-  return <LoginForm />;
+export default async function LoginPage() {
+  if (!readPublicConfig(process.env).svelteFrontendEnabled) return <LoginForm />;
+  const t = await getTranslations("appearance");
+  return (
+    <>
+      <LoginForm />
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- SvelteKit owns this route and needs a document navigation. */}
+      <a
+        className="text-muted-foreground mt-4 block text-center text-sm underline underline-offset-4"
+        href="/svelte/login"
+      >
+        {t("openSvelte")}
+      </a>
+    </>
+  );
 }

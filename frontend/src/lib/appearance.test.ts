@@ -29,6 +29,7 @@ afterEach(() => {
   localStorage.clear();
   window.history.replaceState(null, "", "/");
   root().removeAttribute(DESKTOP_SETUP_ATTRIBUTE);
+  root().removeAttribute("data-svelte-console");
   delete window.__AGENTICOS_SHELL__;
   delete window.AgenticOSInsets;
   root().style.removeProperty("--shell-inset-top");
@@ -54,6 +55,13 @@ describe("isLook", () => {
 });
 
 describe("the appearance bootstrap", () => {
+  it("keeps Classic on its own layout when the Svelte frontend is installed", () => {
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ state: { designPreview: true } }));
+    root().setAttribute("data-svelte-console", "true");
+    boot();
+    expect(root()).not.toHaveAttribute(DESIGN_ATTRIBUTE);
+  });
+
   it("paints the preview only for an explicit opt-in, independently of the look", () => {
     for (const designPreview of [undefined, "true", false, true]) {
       localStorage.setItem(

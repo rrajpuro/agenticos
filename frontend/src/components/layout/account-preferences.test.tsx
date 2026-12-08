@@ -1,3 +1,5 @@
+import { PublicConfigProvider } from "@/components/public-config/public-config-provider";
+import { DEFAULT_PUBLIC_CONFIG } from "@/lib/public-config";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
@@ -11,7 +13,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useThemeStore } from "@/stores/theme-store";
 
-const env = vi.hoisted(() => ({ mounted: true, push: vi.fn() }));
+const env = vi.hoisted(() => ({ mounted: true, push: vi.fn(), path: "/chat", id: "example" }));
+vi.mock("next/navigation", async (load) => ({
+  ...(await load<typeof import("next/navigation")>()),
+  usePathname: () => env.path,
+  useSearchParams: () => new URLSearchParams({ id: env.id }),
+}));
 
 vi.mock("@/hooks/use-mounted", () => ({ useMounted: () => env.mounted }));
 vi.mock("@/lib/locale-navigation", () => ({
@@ -40,6 +47,24 @@ beforeEach(() => {
 });
 
 describe("AppearanceMenu", () => {
+  it.each([
+    ["/pl/chat", "/svelte/chat?id=example"],
+    ["/agents", "/svelte/chat"],
+  ])("opens the installed Svelte console from %s", async (path, href) => {
+    env.path = path;
+    inMenu(
+      <PublicConfigProvider config={{ ...DEFAULT_PUBLIC_CONFIG, svelteFrontendEnabled: true }}>
+        <AppearanceMenu />
+      </PublicConfigProvider>,
+    );
+    await openSubmenu(/Appearance/);
+    expect(screen.getByRole("menuitem", { name: "Open the new Svelte console" })).toHaveAttribute(
+      "href",
+      href,
+    );
+    expect(screen.queryByRole("menuitemcheckbox", { name: "Preview the new design" })).toBeNull();
+  });
+
   it("can turn off the active design preview from the current page with the keyboard", async () => {
     useThemeStore.setState({ designPreview: true });
     inMenu(<AppearanceMenu />);

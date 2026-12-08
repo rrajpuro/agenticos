@@ -15645,6 +15645,7 @@
     "reducedMotion": "Désactivé tant que la réduction des animations est active"
   },
   "appearance": {
+    "openSvelte": "Ouvrir la nouvelle console Svelte",
     "designPreview": "Essayer la nouvelle interface",
     "designPreviewHint": "Utilisez la nouvelle navigation et le nouveau chat dans ce navigateur.",
     "description": "Thème, style et langue suivent votre compte ; les animations restent dans ce navigateur.",

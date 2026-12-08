@@ -218,7 +218,9 @@ Conversation search checks both titles and indexed message text, including archi
 
 ## Console experience { #console-experience }
 
-To try the redesigned navigation and chat, open **Appearance** in the account menu and turn on **Preview the new design**. You can also find the switch under **Settings → Profile → Appearance**. The choice applies immediately and is saved in this browser. Turn it off to return to the classic layout.
+On a deployment running only the classic console, to try the redesigned navigation and chat, open **Appearance** in the account menu and turn on **Preview the new design**. You can also find the switch under **Settings → Profile → Appearance**. The choice applies immediately and is saved in this browser. Turn it off to return to the classic layout.
+
+On deployments with the separate Svelte console, choose **Open the new Svelte console** on the sign-in page or under **Appearance**. It uses the same account and workspace. Switching from the chat keeps the current conversation. Choose **Return to Classic** in Svelte to come back. This browser remembers the selected frontend.
 
 Deployment administrators choose availability in **account menu → Admin → Deployment → Identity**. Organization administrators set starting defaults in the organization’s **AI & services** settings. Each member can override those defaults in **Settings → Profile**, for the current workspace only. **Inbox preview**, **Prompt suggestions**, **Welcome greeting** and **Feature hints** are independent choices. A deployment-disabled element stays unavailable; a member can override an organization default. Theme, style and language remain account-wide.
 

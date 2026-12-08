@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublicConfig } from "@/components/public-config/public-config-provider";
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 
 import { usePathname } from "next/navigation";
@@ -89,6 +90,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     () => true,
     () => false,
   );
+  const { svelteFrontendEnabled } = usePublicConfig();
   const { theme, look, designPreview } = useThemeStore();
   const setupPage = isDesktopSetupPath(usePathname());
   useLayoutEffect(() => {
@@ -106,9 +108,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   useLayoutEffect(() => {
     if (!hydrated) return;
     const root = document.documentElement;
-    if (designPreview) root.setAttribute(DESIGN_ATTRIBUTE, "preview");
+    if (designPreview && !svelteFrontendEnabled) root.setAttribute(DESIGN_ATTRIBUTE, "preview");
     else root.removeAttribute(DESIGN_ATTRIBUTE);
-  }, [designPreview, hydrated]);
+  }, [designPreview, hydrated, svelteFrontendEnabled]);
 
   // The desktop app's console window draws its material and its title bar in
   // the chosen mode, and builds itself that way on the next launch - so the

@@ -21,7 +21,9 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
-- Turn on **Preview the new design** under **Appearance** in the account menu to try the redesigned console navigation and chat on your current page. The same switch is available in **Settings → Profile → Appearance**. It starts off and remembers your choice in this browser.
+- Deployments that mount the optional Svelte frontend at `/svelte` can offer **Open the new Svelte console** on the sign-in page and under **Appearance**. Switch between frontends on the same origin to keep the signed-in account, workspace and open chat.
+
+- In a Classic-only deployment, turn on **Preview the new design** under **Appearance** in the account menu to try the redesigned console navigation and chat on your current page. The same switch is available in **Settings → Profile → Appearance**. It starts off and remembers your choice in this browser.
 
 ### Changed
 

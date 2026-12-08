@@ -26,6 +26,8 @@ export type SignInProvider = AuthProvider | "oidc" | "ldap" | "kerberos";
 const UNBRANDED: readonly SignInProvider[] = ["oidc", "ldap", "kerberos"];
 
 export interface PublicConfig {
+  /** The separately hosted Svelte console is mounted at this origin’s /svelte. */
+  svelteFrontendEnabled?: boolean;
   /** Optional collector origin for signed presence, never a credential. */
   diagnosticsUrl?: string;
   /** The API origin the browser calls directly: OAuth login, embed uploads, `/docs`. */
@@ -81,6 +83,7 @@ export interface PublicConfig {
 }
 
 export const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
+  svelteFrontendEnabled: false,
   diagnosticsUrl: "https://analytics-agenticos.testapp.ovh",
   apiUrl: "http://localhost:8000",
   wsUrl: "ws://localhost:8000",
@@ -141,6 +144,7 @@ function icon(value: string | undefined): AuthProvider | null {
  */
 export function readPublicConfig(env: Readonly<Record<string, string | undefined>>): PublicConfig {
   return {
+    svelteFrontendEnabled: env.SVELTE_FRONTEND_ENABLED === "true",
     diagnosticsUrl: ["false", "0", "off", "no"].includes(
       env.DIAGNOSTICS_ENABLED?.trim().toLowerCase() ?? "",
     )

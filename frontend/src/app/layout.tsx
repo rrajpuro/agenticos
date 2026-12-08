@@ -300,6 +300,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
+      data-svelte-console={publicConfig.svelteFrontendEnabled || undefined}
       suppressHydrationWarning
       className={`${display.variable} ${displayExt.variable} ${displayVi.variable} ${body.variable} ${bodyExt.variable} ${bodyVi.variable} ${bodyCyrillic.variable} ${mono.variable} ${monoExt.variable} ${monoVi.variable} ${monoCyrillic.variable}`}
     >

@@ -13283,6 +13283,7 @@
     "reducedMotion": "Wyłączona, gdy animacje są ograniczone"
   },
   "appearance": {
+    "openSvelte": "Otwórz nową konsolę Svelte",
     "designPreview": "Wypróbuj nowy wygląd",
     "designPreviewHint": "Korzystaj z nowej nawigacji i nowego widoku czatu w tej przeglądarce.",
     "description": "Motyw, styl i język są zapisane na koncie; animacje dotyczą tej przeglądarki.",

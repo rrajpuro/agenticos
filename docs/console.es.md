@@ -1,5 +1,5 @@
 ---
-source_sha: "ed759912ccba"
+source_sha: "8e01e5235810"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -244,7 +244,9 @@ La búsqueda de conversaciones revisa títulos y texto indexado de mensajes, inc
 
 ## Experiencia de la consola { #console-experience }
 
-Para probar el nuevo diseño de la navegación y del chat, abre **Appearance** en el menú de la cuenta y activa **Preview the new design**. También encontrarás el interruptor en **Settings → Profile → Appearance**. El cambio se aplica de inmediato y se guarda en este navegador. Desactívalo para volver al diseño clásico.
+En una instalación que solo ofrece la consola clásica, para probar el nuevo diseño de la navegación y del chat, abre **Appearance** en el menú de la cuenta y activa **Preview the new design**. También encontrarás el interruptor en **Settings → Profile → Appearance**. El cambio se aplica de inmediato y se guarda en este navegador. Desactívalo para volver al diseño clásico.
+
+Si tu instalación ofrece la consola Svelte independiente, selecciona **Open the new Svelte console** en la página de inicio de sesión o en **Appearance**. Se conservan la cuenta y el espacio de trabajo. Al cambiar desde el chat, la conversación sigue abierta. Selecciona **Return to Classic** en Svelte para volver. El navegador recuerda la selección.
 
 Los administradores de la instalación eligen la disponibilidad en **menú de cuenta → Admin → Deployment → Identity**. Los administradores de la organización establecen valores iniciales en sus **AI & services**. Cada miembro puede cambiarlos en **Ajustes → Perfil**, solo para el espacio actual. **Vista previa de la bandeja**, **Sugerencias de mensajes**, **Saludo** e **Indicaciones de funciones** son independientes. Un elemento desactivado para toda la instalación sigue sin estar disponible; los miembros sí pueden cambiar los valores predeterminados de su organización. El tema, el estilo y el idioma siguen siendo de toda la cuenta.
 

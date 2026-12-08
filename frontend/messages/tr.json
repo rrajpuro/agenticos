@@ -15037,6 +15037,7 @@
     "needsModel": "Henüz modeli yok; bu nedenle yanıt veremez. Agent Builder’daki Model bölümünden bir model seçin."
   },
   "appearance": {
+    "openSvelte": "Yeni Svelte konsolunu aç",
     "designPreview": "Yeni tasarımı dene",
     "designPreviewHint": "Bu tarayıcıda yenilenen gezinme menüsünü ve sohbet arayüzünü kullan.",
     "description": "Tema, stil ve dil hesabınızı izler; hareket ayarı bu tarayıcıda kalır.",

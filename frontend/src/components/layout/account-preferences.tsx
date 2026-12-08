@@ -1,11 +1,14 @@
 "use client";
 
+import { usePublicConfig } from "@/components/public-config/public-config-provider";
 import { Globe, Monitor, Moon, Sun } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 
 import {
   DropdownMenuCheckboxItem,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -62,10 +65,24 @@ const THEME_LABEL: Record<Theme, string> = {
   system: "system",
 };
 
+function SvelteChatMenuItem() {
+  const t = useTranslations("appearance");
+  const path = usePathname();
+  const search = useSearchParams();
+  const id = path.endsWith("/chat") ? search.get("id") : null;
+  const href = id ? `/svelte/chat?${new URLSearchParams({ id })}` : "/svelte/chat";
+  return (
+    <DropdownMenuItem asChild>
+      <a href={href}>{t("openSvelte")}</a>
+    </DropdownMenuItem>
+  );
+}
+
 /** Theme and style share the same preferences as the full Appearance settings. */
 export function AppearanceMenu() {
   const t = useTranslations("theme");
   const ta = useTranslations("appearance");
+  const { svelteFrontendEnabled } = usePublicConfig();
   const { theme, setTheme, look, setLook, designPreview, setDesignPreview } = useThemeStore();
   const resolved = useResolvedTheme();
   // `false` on the server, `true` once hydrated - `useMounted` says why.
@@ -86,13 +103,17 @@ export function AppearanceMenu() {
         ) : null}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-56">
-        <DropdownMenuCheckboxItem
-          checked={mounted && designPreview}
-          disabled={!mounted}
-          onCheckedChange={setDesignPreview}
-        >
-          {ta("designPreview")}
-        </DropdownMenuCheckboxItem>
+        {svelteFrontendEnabled ? (
+          <SvelteChatMenuItem />
+        ) : (
+          <DropdownMenuCheckboxItem
+            checked={mounted && designPreview}
+            disabled={!mounted}
+            onCheckedChange={setDesignPreview}
+          >
+            {ta("designPreview")}
+          </DropdownMenuCheckboxItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-muted-foreground text-xs">
           {ta("theme")}

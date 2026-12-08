@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublicConfig } from "@/components/public-config/public-config-provider";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -65,6 +66,7 @@ export function AppearanceSettings() {
   const tTheme = useTranslations("theme");
   const tGlow = useTranslations("voiceGlow");
   const mounted = useMounted();
+  const { svelteFrontendEnabled } = usePublicConfig();
   const { theme, setTheme, look, setLook, designPreview, setDesignPreview } = useThemeStore();
   const resolved = useResolvedTheme();
   const { style, setStyle } = useVoiceGlowStore();
@@ -77,21 +79,31 @@ export function AppearanceSettings() {
     <div data-tour="settings-appearance">
       <SectionCard framed title={tTheme("appearance")} description={t("description")}>
         <div className="space-y-5">
-          <SettingsRow
-            htmlFor="appearance-design-preview"
-            label={t("designPreview")}
-            description={t("designPreviewHint")}
-            descriptionId="appearance-design-preview-hint"
-            control={
-              <Switch
-                id="appearance-design-preview"
-                aria-describedby="appearance-design-preview-hint"
-                checked={mounted && designPreview}
-                disabled={!mounted}
-                onCheckedChange={setDesignPreview}
-              />
-            }
-          />
+          {svelteFrontendEnabled ? (
+            // eslint-disable-next-line @next/next/no-html-link-for-pages -- SvelteKit owns this route and needs a document navigation.
+            <a
+              className="text-foreground inline-block rounded-sm text-sm font-medium underline underline-offset-4"
+              href="/svelte/chat"
+            >
+              {t("openSvelte")}
+            </a>
+          ) : (
+            <SettingsRow
+              htmlFor="appearance-design-preview"
+              label={t("designPreview")}
+              description={t("designPreviewHint")}
+              descriptionId="appearance-design-preview-hint"
+              control={
+                <Switch
+                  id="appearance-design-preview"
+                  aria-describedby="appearance-design-preview-hint"
+                  checked={mounted && designPreview}
+                  disabled={!mounted}
+                  onCheckedChange={setDesignPreview}
+                />
+              }
+            />
+          )}
           <Setting id="appearance-theme" label={t("theme")}>
             <ChoiceGroup
               labelledBy="appearance-theme"

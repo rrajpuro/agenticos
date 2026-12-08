@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublicConfig } from "@/components/public-config/public-config-provider";
 import { useResponsiveChatShell } from "@/components/layout/responsive-chat-shell";
 
 import { ProjectAvatar } from "@/components/projects/project-avatar";
@@ -1158,7 +1159,8 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
   );
   const setGrouped = useChatListPreferencesStore((state) => state.setGrouped);
   const reader = userId ?? "";
-  const preview = useThemeStore((state) => state.designPreview);
+  const { svelteFrontendEnabled } = usePublicConfig();
+  const preview = useThemeStore((state) => state.designPreview && !svelteFrontendEnabled);
   const isCollapsed = !useChatListPreferencesStore(
     (state) => state.expandedByUser[reader] ?? preview,
   );
