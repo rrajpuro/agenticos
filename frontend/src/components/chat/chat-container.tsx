@@ -1920,7 +1920,7 @@ function ChatUIContent({
                   // so no line of text is ever cut in half behind the words.
                   compact
                     ? "pt-1 pb-1.5"
-                    : "bg-[linear-gradient(to_bottom,transparent_30%,var(--color-background)_62%)] pb-2 sm:pb-4",
+                    : "bg-[linear-gradient(to_bottom,transparent_30%,var(--chat-canvas,var(--color-background))_62%)] pb-2 sm:pb-4",
                 )}
               >
                 <InterruptedNotice

@@ -76,13 +76,14 @@
     border-radius: 0.375rem;
   }
 
-  & [data-console-viewport],
-  & [data-chat-layout] {
+  & [data-console-viewport] {
     background: var(--color-card);
   }
 
   & [data-chat-layout] {
+    --chat-canvas: var(--color-card);
     --chat-content-width: 50rem;
+    background: var(--chat-canvas);
   }
 
   & [data-chat-layout] .chat-home-timeline {
