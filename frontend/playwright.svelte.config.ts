@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: "**/svelte-handoff.journey.ts",
+  testMatch: "**/svelte-*.journey.ts",
   // The LAN development stack compiles Classic and its BFF routes on first use.
   timeout: 120_000,
   expect: { timeout: 45_000 },

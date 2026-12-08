@@ -10,7 +10,7 @@
   async function changeWorkspace(event: Event) {
     const id = (event.currentTarget as HTMLSelectElement).value;
     if (page.url.searchParams.has("id")) {
-      await goto(consoleHref("chat", null), { replace: true, shallow: true });
+      await goto(consoleHref("chat", null), { replace: true });
     }
     session.selectOrg(id);
   }
