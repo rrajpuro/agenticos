@@ -39,7 +39,7 @@ it("names the route in the workspace bar and opens the existing command palette"
   expect(bar.getByText("Agents")).toBeInTheDocument();
   const open = vi.fn();
   window.addEventListener("command-palette:open", open, { once: true });
-  fireEvent.click(bar.getByRole("button", { name: "Search" }));
+  fireEvent.click(bar.getByRole("button", { name: "Search or jump to…" }));
   expect(open).toHaveBeenCalledOnce();
   path = "/settings/profile";
   view.rerender(<MainViewport>Profile content</MainViewport>);

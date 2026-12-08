@@ -16,7 +16,7 @@ export function SidebarSearch({ expanded = false }: { expanded?: boolean }) {
       type="button"
       data-command-search
       onClick={() => window.dispatchEvent(new CustomEvent("command-palette:open"))}
-      aria-label={t("search")}
+      aria-label={expanded ? undefined : t("search")}
       // i18n-exempt: ARIA keyboard shortcut tokens are platform syntax, not translated labels
       aria-keyshortcuts="Meta+K Control+K"
       title={`${t("search")} (${shortcut})`}
