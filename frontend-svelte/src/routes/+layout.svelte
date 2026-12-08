@@ -15,14 +15,6 @@
     document.cookie =
       "agenticos-frontend=svelte; Path=/; SameSite=Lax; Max-Age=31536000" +
       (location.protocol === "https:" ? "; Secure" : "");
-    try {
-      const theme = JSON.parse(localStorage.getItem("theme-storage") || "{}")
-        ?.state?.theme;
-      if (theme === "dark" || theme === "light")
-        document.documentElement.dataset.theme = theme;
-    } catch {
-      /* The system theme applies without a browser preference. */
-    }
     const stop = session.watch();
     void session.load();
     return stop;
@@ -61,12 +53,22 @@
     <button onclick={() => session.load(true)}>Check again</button>
   </main>
 {:else if session.status === "ready" && !login}
+  {#if session.error}
+    <div class="session-notice" role="status">
+      {session.error} <button onclick={() => session.load()}>Retry</button>
+    </div>
+  {/if}
   {#key session.revision}{@render children()}{/key}
 {:else}
   <main class="session-state"><p role="status">Opening workspace…</p></main>
 {/if}
 
 <style>
+  .session-notice {
+    padding: 0.5rem 1rem;
+    color: var(--ink);
+    background: var(--panel);
+  }
   .session-state {
     max-width: 32rem;
     padding: 2rem;

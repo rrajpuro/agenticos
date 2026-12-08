@@ -1,6 +1,11 @@
 import { withAuthLock } from "../../../frontend/src/lib/auth-lock.ts";
 import { ApiError, readJson } from "./http.ts";
-import { chooseWorkspace, ORG_STORAGE, type Workspace } from "./workspaces.ts";
+import {
+  chooseWorkspace,
+  consoleHref,
+  ORG_STORAGE,
+  type Workspace,
+} from "./workspaces.ts";
 
 interface User {
   id: string;
@@ -51,6 +56,17 @@ class Session {
   revision = $state(0);
   private epoch = 0;
 
+  /** Never reopen the previous workspace's conversation after an external switch. */
+  private leavePreviousConversation(next: Workspace | null) {
+    if (!this.activeOrg || this.activeOrg.id === next?.id) return false;
+    const url = new URL(window.location.href);
+    if (url.pathname !== "/svelte/chat" || !url.searchParams.has("id"))
+      return false;
+    this.clear("loading");
+    window.location.replace(consoleHref("chat", null));
+    return true;
+  }
+
   private clear(status: Status) {
     this.epoch++;
     this.revision++;
@@ -76,7 +92,13 @@ class Session {
           ? { items: [] }
           : await readJson<{ items: Workspace[] }>("/orgs");
       if (epoch !== this.epoch) return;
-      const active = chooseWorkspace(orgs.items, stored(ORG_STORAGE));
+      const preference = stored(ORG_STORAGE);
+      const active =
+        chooseWorkspace(orgs.items, preference) ??
+        (preference === null
+          ? (orgs.items.find((item) => item.id === this.activeOrg?.id) ?? null)
+          : null);
+      if (this.leavePreviousConversation(active)) return;
       if (this.user?.id !== user.id || this.activeOrg?.id !== active?.id)
         this.revision++;
       this.user = user;
@@ -88,6 +110,16 @@ class Session {
       if (epoch !== this.epoch) return;
       if (error instanceof ApiError && error.status === 401) {
         this.clear("anonymous");
+      } else if (
+        this.status === "ready" &&
+        (!(error instanceof ApiError) ||
+          error.status === 429 ||
+          error.status >= 500)
+      ) {
+        // A focus recheck can fail during a deploy or while offline. Keep the
+        // confirmed page and its draft. A refusal of the session still clears it.
+        this.error =
+          "Could not refresh your workspace. Check your connection and try again.";
       } else {
         this.clear("error");
         this.error =
@@ -173,6 +205,7 @@ class Session {
     const onStorage = (event: StorageEvent) => {
       if (event.key === ORG_STORAGE && this.user) {
         const active = chooseWorkspace(this.organizations, event.newValue);
+        if (this.leavePreviousConversation(active)) return;
         if (active?.id !== this.activeOrg?.id) {
           this.activeOrg = active;
           this.revision++;
@@ -182,17 +215,35 @@ class Session {
         event.key === "agenticos:svelte-session" ||
         event.key === null
       ) {
-        void this.load(true);
+        // Profile edits in Classic also update auth-storage. Retain an active
+        // stream when the cached owner is unchanged, and verify the cookie again.
+        let sameUser = false;
+        if (event.key === "auth-storage" && event.newValue && this.user) {
+          try {
+            const state = JSON.parse(event.newValue)?.state;
+            sameUser =
+              state?.isAuthenticated === true &&
+              state.user?.id === this.user.id;
+          } catch {
+            /* A missing or unreadable signal requires a fresh session. */
+          }
+        }
+        void this.load(!sameUser);
       }
     };
     const onFocus = () => {
       void this.load();
     };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) void this.load(true);
+    };
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", onFocus);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }
 }

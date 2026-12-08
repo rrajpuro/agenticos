@@ -29,6 +29,19 @@ export async function readJson<T>(
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const detail = body?.error;
+    const code =
+      typeof detail?.code === "string"
+        ? detail.code
+        : typeof body?.code === "string"
+          ? body.code
+          : "";
+    if (code === "EMAIL_CONFIRMATION_REQUIRED") {
+      throw new ApiError(
+        response.status,
+        code,
+        "Confirm your email address before signing in. Open Classic to request another confirmation.",
+      );
+    }
     const message =
       typeof detail?.message === "string"
         ? detail.message
@@ -37,11 +50,7 @@ export async function readJson<T>(
           : response.status === 429
             ? "Too many attempts. Please wait before trying again."
             : "The request failed (" + response.status + ").";
-    throw new ApiError(
-      response.status,
-      typeof detail?.code === "string" ? detail.code : "",
-      message,
-    );
+    throw new ApiError(response.status, code, message);
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;

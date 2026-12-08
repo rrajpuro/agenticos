@@ -3,6 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // Apply an explicit theme before the first paint, including on the login page.
+      try {
+        const themes = ['light', 'dark', 'system'];
+        const saved = localStorage.getItem('agenticos.svelte.theme');
+        const theme = themes.includes(saved) ? saved : JSON.parse(localStorage.getItem('theme-storage') || '{}')?.state?.theme;
+        if (themes.includes(theme)) document.documentElement.dataset.theme = theme;
+      } catch { /* The stylesheet follows the system when storage is unavailable. */ }
+    </script>
     <link rel="icon" href="/icon" />
     %sveltekit.head%
   </head>
