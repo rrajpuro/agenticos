@@ -28,7 +28,12 @@ This first slice uses English. Other console routes and languages remain availab
 
 ## Check switching between frontends
 
-The opt-in Chromium journey signs in to a running stack and verifies the same saved message in Svelte, Classic and Svelte again. Set `E2E_BASE_URL` to the public console origin, including its port, and `E2E_CHAT_ID` to a seeded chat with a recent plain-text user message. Provide the test account's `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD` through the environment. Use a password-enabled account with English console labels. Set `E2E_WORKSPACE` to the workspace name if the chat belongs to a different workspace than the account default.
+The opt-in Chromium tests check a saved conversation across both frontend switches and start a new chat to verify that its first reply stays on screen after reload. Use a development workspace with English console labels and a password-enabled test account. Set these environment variables before running the tests:
+
+- `E2E_BASE_URL` is the public console origin, including its port.
+- `E2E_WORKSPACE` is the name of the test workspace. `E2E_CHAT_ID` is a saved conversation in that workspace with a recent plain-text user message.
+- `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD` are the test account's credentials.
+- `E2E_SVELTE_AGENT` selects the test agent for the new conversation. It defaults to `Local Stub`. The agent must be able to reply with the exact marker in the prompt.
 
 From `frontend/`, with its dependencies and Chromium installed, run:
 
