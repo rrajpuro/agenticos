@@ -1,0 +1,12 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "types": ["$app/types", "bun", "node"]
+  },
+  "include": ["src", "test", "*"],
+  "exclude": ["src/service-worker", "node_modules", "build"]
+}
