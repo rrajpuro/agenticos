@@ -135,7 +135,6 @@
       loadingEarlier = false;
       hasEarlier = false;
       autoFollow = true;
-      draft = "";
       submitError = "";
       messages = [];
       meta = null;
@@ -145,6 +144,7 @@
         if (!busy) void loadHistory(id, true);
         return;
       }
+      draft = "";
       if (id) void loadHistory(id);
       else {
         historyLoading = false;
@@ -259,7 +259,7 @@
       }
       return;
     }
-    await goto(consoleHref("chat", id), { shallow: true });
+    await goto(consoleHref("chat", id));
   }
   function hideNav() {
     if (dialog?.open) dialog.close();
@@ -343,7 +343,6 @@
         if (inDraft) {
           adopted = event.id;
           void goto(consoleHref("chat", event.id), {
-            shallow: true,
             replace: true,
           });
         }
