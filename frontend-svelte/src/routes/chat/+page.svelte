@@ -15,6 +15,7 @@
     Terminal,
   } from "@lucide/svelte";
   import { api } from "#lib/api.ts";
+  import { errorText } from "#lib/http.ts";
   import { session } from "#lib/session.svelte.ts";
   import { classicHref, consoleHref } from "#lib/workspaces.ts";
   import SessionList from "#lib/chat/SessionList.svelte";
@@ -22,7 +23,6 @@
   import Transcript from "#lib/chat/Transcript.svelte";
   import {
     correlationId,
-    errorText,
     historyPath,
     type Agent,
     type Conversation,

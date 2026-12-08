@@ -1,7 +1,7 @@
+import { errorText } from "../http.ts";
 import { afterEach, expect, it, mock } from "bun:test";
 import {
   chatListPath,
-  errorText,
   historyPath,
   sessionDay,
   socketUrl,

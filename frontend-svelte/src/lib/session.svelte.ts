@@ -1,5 +1,5 @@
 import { withAuthLock } from "../../../frontend/src/lib/auth-lock.ts";
-import { ApiError, readJson } from "./http.ts";
+import { ApiError, errorText, readJson } from "./http.ts";
 import {
   chooseWorkspace,
   consoleHref,
@@ -122,10 +122,7 @@ class Session {
           "Could not refresh your workspace. Check your connection and try again.";
       } else {
         this.clear("error");
-        this.error =
-          error instanceof Error
-            ? error.message
-            : "Could not load this session.";
+        this.error = errorText(error);
       }
     }
   }

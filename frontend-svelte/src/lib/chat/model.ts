@@ -83,8 +83,3 @@ export function correlationId() {
     b.toString(16).padStart(2, "0"),
   ).join("");
 }
-
-export function errorText(cause: unknown) {
-  if (cause instanceof Error && cause.message.trim()) return cause.message;
-  return "The request failed. Check your connection and try again.";
-}

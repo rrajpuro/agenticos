@@ -55,3 +55,8 @@ export async function readJson<T>(
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
+
+export function errorText(cause: unknown) {
+  if (cause instanceof Error && cause.message.trim()) return cause.message;
+  return "The request failed. Check your connection and try again.";
+}

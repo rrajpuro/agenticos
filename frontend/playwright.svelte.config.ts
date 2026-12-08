@@ -4,6 +4,7 @@ export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/svelte-*.journey.ts",
   // The LAN development stack compiles Classic and its BFF routes on first use.
+  workers: 1,
   timeout: 120_000,
   expect: { timeout: 45_000 },
   use: {

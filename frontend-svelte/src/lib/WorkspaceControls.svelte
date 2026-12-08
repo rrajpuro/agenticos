@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { LogOut } from "@lucide/svelte";
+  import { errorText } from "./http.ts";
   import { session } from "./session.svelte.ts";
   import { consoleHref } from "./workspaces.ts";
 
@@ -20,7 +21,7 @@
     try {
       await session.logout();
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : "Could not sign out.";
+      error = errorText(cause);
     } finally {
       busy = false;
     }

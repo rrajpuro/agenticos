@@ -10,9 +10,9 @@
   } from "@lucide/svelte";
   import WorkspaceControls from "#lib/WorkspaceControls.svelte";
   import { api } from "#lib/api.ts";
+  import { errorText } from "#lib/http.ts";
   import {
     chatListPath,
-    errorText,
     sessionDay,
     type Conversation,
     type PageResult,

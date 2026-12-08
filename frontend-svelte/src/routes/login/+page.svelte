@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { classicHref } from "#lib/workspaces.ts";
-  import { ApiError, readJson } from "#lib/http.ts";
+  import { ApiError, errorText, readJson } from "#lib/http.ts";
   import { session } from "#lib/session.svelte.ts";
 
   let branding = $state<{
@@ -43,9 +43,7 @@
           ? challenge
             ? "The verification code was not accepted."
             : "The email or password was not accepted."
-          : cause instanceof Error
-            ? cause.message
-            : "Sign-in failed. Please try again.";
+          : errorText(cause);
     } finally {
       working = false;
     }
