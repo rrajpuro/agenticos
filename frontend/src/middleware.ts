@@ -94,7 +94,7 @@ function withContentSecurityPolicy(response: NextResponse, csp: string): NextRes
 }
 
 /** Route ordinary console entries to the preferred frontend. Classic owns deep links. */
-function frontendChoice(request: NextRequest): NextResponse | null {
+function frontendChoice(request: NextRequest, origin: string): NextResponse | null {
   if (request.method !== "GET") return null;
   const { pathname, searchParams } = request.nextUrl;
   const returning = pathname === "/classic";
@@ -111,11 +111,9 @@ function frontendChoice(request: NextRequest): NextResponse | null {
   }
   const id = searchParams.get("id");
   if (id && path.endsWith("/chat")) path += `?${new URLSearchParams({ id })}`;
-  // Relative Location preserves the browser's public origin behind a TLS proxy.
-  const response = new NextResponse(null, {
-    status: 303,
-    headers: { Location: path, "Cache-Control": "private, no-store" },
-  });
+  // Next requires an absolute destination. Its public origin includes the TLS proxy port.
+  const response = NextResponse.redirect(new URL(path, origin), 303);
+  response.headers.set("Cache-Control", "private, no-store");
   if (returning) response.cookies.delete("agenticos-frontend");
   return response;
 }
@@ -125,7 +123,10 @@ export default function middleware(request: NextRequest): NextResponse {
   const publicConfig = readPublicConfig(process.env);
   const { value: csp } = contentSecurityPolicyHeader(publicConfig, nonce);
   if (publicConfig.svelteFrontendEnabled) {
-    const choice = frontendChoice(request);
+    const choice = frontendChoice(
+      request,
+      process.env.PUBLIC_SITE_URL?.trim() || request.nextUrl.origin,
+    );
     if (choice) return withContentSecurityPolicy(choice, csp);
   }
 

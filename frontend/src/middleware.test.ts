@@ -171,7 +171,7 @@ describe("the optional Svelte frontend", () => {
       ["/login", "/svelte/login"],
       ["/pl/chat?id=one", "/svelte/chat?id=one"],
     ] as const) {
-      expect(route(from).headers.get("location")).toBe(to);
+      expect(redirectedTo(route(from))).toBe(to);
     }
     for (const path of ["/login?returnTo=/settings", "/chat?project=p", "/agents"]) {
       expect(redirectedTo(route(path))).toBeNull();
@@ -181,10 +181,12 @@ describe("the optional Svelte frontend", () => {
 
   it("returns to the requested Classic chat and clears the preference", () => {
     vi.stubEnv("SVELTE_FRONTEND_ENABLED", "true");
+    vi.stubEnv("PUBLIC_SITE_URL", "https://console.test:3000");
     const back = route("/classic?to=chat&id=one");
-    expect(back.headers.get("location")).toBe("/chat?id=one");
+    expect(back.headers.get("location")).toBe("https://console.test:3000/chat?id=one");
+    expect(redirectedTo(back)).toBe("/chat?id=one");
     expect(back.cookies.get("agenticos-frontend")?.value).toBe("");
-    expect(route("/classic?to=login").headers.get("location")).toBe("/login");
-    expect(route("/classic?to=https://elsewhere.test").headers.get("location")).toBe("/chat");
+    expect(redirectedTo(route("/classic?to=login"))).toBe("/login");
+    expect(redirectedTo(route("/classic?to=https://elsewhere.test"))).toBe("/chat");
   });
 });
