@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fcfcfa, #191a18);
+  --panel: light-dark(#f1f2ed, #20211e);
+  --surface: light-dark(#fff, #242520);
+  --border: light-dark(#dcded5, #393b35);
+  --ink: light-dark(#24261f, #f0f0e9);
+  --muted: light-dark(#62665a, #aaada1);
+  --accent: light-dark(#415c2a, #c5d7a7);
+  --accent-ink: light-dark(#fff, #222a19);
+  --tint: light-dark(#e5ebda, #303828);
+  --danger: light-dark(#9c352c, #ffb1a5);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+textarea,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button {
+  background: none;
+  border: 0;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+a {
+  color: inherit;
+}
+::selection {
+  background: var(--tint);
+  color: var(--ink);
+}
