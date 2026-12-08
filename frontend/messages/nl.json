@@ -16983,6 +16983,8 @@
     "reducedMotion": "Uit zolang verminderde beweging aan staat"
   },
   "appearance": {
+    "designPreview": "Probeer het nieuwe ontwerp",
+    "designPreviewHint": "Gebruik de vernieuwde navigatie en chat in deze browser.",
     "description": "Thema, stijl en taal volgen je account; beweging blijft in deze browser.",
     "theme": "Thema",
     "voiceGlowHint": "Hoe het chatvak op je stem reageert tijdens het dicteren",

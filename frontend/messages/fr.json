@@ -15645,6 +15645,8 @@
     "reducedMotion": "Désactivé tant que la réduction des animations est active"
   },
   "appearance": {
+    "designPreview": "Essayer la nouvelle interface",
+    "designPreviewHint": "Utilisez la nouvelle navigation et le nouveau chat dans ce navigateur.",
     "description": "Thème, style et langue suivent votre compte ; les animations restent dans ce navigateur.",
     "theme": "Thème",
     "voiceGlowHint": "Comment la zone de saisie du chat réagit à votre voix pendant la dictée",

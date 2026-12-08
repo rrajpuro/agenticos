@@ -216,6 +216,8 @@ Conversation search checks both titles and indexed message text, including archi
 
 ## Console experience { #console-experience }
 
+To try the redesigned navigation and chat, open **Appearance** in the account menu and turn on **Preview the new design**. You can also find the switch under **Settings → Profile → Appearance**. The choice applies immediately and is saved in this browser. Turn it off to return to the classic layout.
+
 Deployment administrators choose availability in **account menu → Admin → Deployment → Identity**. Organization administrators set starting defaults in the organization’s **AI & services** settings. Each member can override those defaults in **Settings → Profile**, for the current workspace only. **Inbox preview**, **Prompt suggestions**, **Welcome greeting** and **Feature hints** are independent choices. A deployment-disabled element stays unavailable; a member can override an organization default. Theme, style and language remain account-wide.
 
 Hiding the Inbox preview leaves the full Inbox and approval queue available. Feature hints control generic discovery copy and the `/` and `@` composer hint; essential field labels and tooltips stay available. These choices change presentation, not resource permissions or agent behavior.

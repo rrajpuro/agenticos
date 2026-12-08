@@ -7,7 +7,8 @@ import { NativeDisclosure } from "@/components/ui/native-disclosure";
 import { ContextHelp } from "@/components/ui/context-help";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { LookPicker } from "@/components/settings/look-picker";
-import { SectionCard } from "@/components/settings/settings-section";
+import { SectionCard, SettingsRow } from "@/components/settings/settings-section";
+import { Switch } from "@/components/ui/switch";
 import { useMounted } from "@/hooks/use-mounted";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useResolvedTheme } from "@/hooks/use-resolved-theme";
@@ -64,7 +65,7 @@ export function AppearanceSettings() {
   const tTheme = useTranslations("theme");
   const tGlow = useTranslations("voiceGlow");
   const mounted = useMounted();
-  const { theme, setTheme, look, setLook } = useThemeStore();
+  const { theme, setTheme, look, setLook, designPreview, setDesignPreview } = useThemeStore();
   const resolved = useResolvedTheme();
   const { style, setStyle } = useVoiceGlowStore();
   const { motion, setMotion } = useMotionStore();
@@ -76,6 +77,21 @@ export function AppearanceSettings() {
     <div data-tour="settings-appearance">
       <SectionCard framed title={tTheme("appearance")} description={t("description")}>
         <div className="space-y-5">
+          <SettingsRow
+            htmlFor="appearance-design-preview"
+            label={t("designPreview")}
+            description={t("designPreviewHint")}
+            descriptionId="appearance-design-preview-hint"
+            control={
+              <Switch
+                id="appearance-design-preview"
+                aria-describedby="appearance-design-preview-hint"
+                checked={mounted && designPreview}
+                disabled={!mounted}
+                onCheckedChange={setDesignPreview}
+              />
+            }
+          />
           <Setting id="appearance-theme" label={t("theme")}>
             <ChoiceGroup
               labelledBy="appearance-theme"

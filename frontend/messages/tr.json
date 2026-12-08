@@ -15037,6 +15037,8 @@
     "needsModel": "Henüz modeli yok; bu nedenle yanıt veremez. Agent Builder’daki Model bölümünden bir model seçin."
   },
   "appearance": {
+    "designPreview": "Yeni tasarımı dene",
+    "designPreviewHint": "Bu tarayıcıda yenilenen gezinme menüsünü ve sohbet arayüzünü kullan.",
     "description": "Tema, stil ve dil hesabınızı izler; hareket ayarı bu tarayıcıda kalır.",
     "theme": "Tema",
     "voiceGlowHint": "Dikte sırasında sohbet kutusunun sesinize nasıl tepki vereceği",

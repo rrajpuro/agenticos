@@ -21,13 +21,30 @@ function group(name: string) {
 beforeEach(() => {
   env.reduced = false;
   env.mounted = true;
-  useThemeStore.setState({ theme: "system", look: "standard" });
+  useThemeStore.setState({ theme: "system", look: "standard", designPreview: false });
   useVoiceGlowStore.setState({ style: "subtle" });
   useMotionStore.setState({ motion: "system" });
   useWorkflowNodeStyleStore.setState({ style: "colour" });
 });
 
 describe("AppearanceSettings", () => {
+  it("offers a labelled, keyboard-operable switch to enter and leave the new design", async () => {
+    render(<AppearanceSettings />);
+    const toggle = screen.getByRole("switch", { name: "Preview the new design" });
+    expect(toggle).not.toBeChecked();
+    expect(toggle).toHaveAccessibleDescription(
+      "Use the redesigned navigation and chat in this browser.",
+    );
+    toggle.focus();
+    await userEvent.keyboard("[Space]");
+    expect(toggle).toBeChecked();
+    expect(toggle).toHaveFocus();
+    expect(useThemeStore.getState().designPreview).toBe(true);
+    await userEvent.keyboard("[Space]");
+    expect(toggle).not.toBeChecked();
+    expect(useThemeStore.getState().designPreview).toBe(false);
+  });
+
   it("anchors its tour stop on the card", () => {
     const { container } = render(<AppearanceSettings />);
 

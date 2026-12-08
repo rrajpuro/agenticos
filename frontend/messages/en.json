@@ -17099,6 +17099,8 @@
     "reducedMotion": "Off while reduced motion is on"
   },
   "appearance": {
+    "designPreview": "Preview the new design",
+    "designPreviewHint": "Use the redesigned navigation and chat in this browser.",
     "description": "Theme, style and language follow your account; motion stays in this browser.",
     "theme": "Theme",
     "voiceGlowHint": "How the chat box reacts to your voice while dictating",

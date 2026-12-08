@@ -15,6 +15,9 @@ interface ThemeState {
   editedField: "theme" | "look" | null;
   /** The console's style, orthogonal to light and dark (`lib/appearance.ts`). */
   look: Look;
+  /** Browser-local opt-in for the new console layout. */
+  designPreview: boolean;
+  setDesignPreview: (enabled: boolean) => void;
   setTheme: (theme: Theme) => void;
   setLook: (look: Look) => void;
 }
@@ -26,6 +29,8 @@ export const useThemeStore = create<ThemeState>()(
       editRevision: 0,
       editedField: null,
       look: "standard",
+      designPreview: false,
+      setDesignPreview: (designPreview) => set({ designPreview }),
       setTheme: (theme) =>
         set((state) => ({ theme, editedField: "theme", editRevision: state.editRevision + 1 })),
       setLook: (look) =>
@@ -35,7 +40,7 @@ export const useThemeStore = create<ThemeState>()(
       // The key `APPEARANCE_BOOTSTRAP_SCRIPT` reads the look from before the
       // first paint, which is why it is a shared constant and not a literal.
       name: THEME_STORAGE_KEY,
-      partialize: ({ theme, look }) => ({ theme, look }),
+      partialize: ({ theme, look, designPreview }) => ({ theme, look, designPreview }),
       merge: (persisted: unknown, current) => {
         const saved = persisted !== null && typeof persisted === "object" ? persisted : {};
         const theme = "theme" in saved ? saved.theme : undefined;
@@ -44,6 +49,7 @@ export const useThemeStore = create<ThemeState>()(
           ...current,
           theme: theme === "light" || theme === "dark" || theme === "system" ? theme : "system",
           look: isLook(look) ? look : defaultLook(readShellInfo()?.platform),
+          designPreview: "designPreview" in saved && saved.designPreview === true,
         };
       },
     },

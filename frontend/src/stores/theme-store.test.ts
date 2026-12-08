@@ -19,7 +19,11 @@ it("defaults to system theme and glass in desktop, including old settings withou
     if (stored === null) localStorage.removeItem(THEME_STORAGE_KEY);
     else localStorage.setItem(THEME_STORAGE_KEY, stored);
     await useThemeStore.persist.rehydrate();
-    expect(useThemeStore.getState()).toMatchObject({ theme: "system", look: "glass" });
+    expect(useThemeStore.getState()).toMatchObject({
+      theme: "system",
+      look: "glass",
+      designPreview: false,
+    });
   }
 });
 
@@ -41,8 +45,27 @@ it("preserves an explicit user choice in desktop", async () => {
 it("keeps browser defaults and rejects invalid saved values", async () => {
   localStorage.setItem(
     THEME_STORAGE_KEY,
-    JSON.stringify({ state: { theme: "invalid", look: false } }),
+    JSON.stringify({ state: { theme: "invalid", look: false, designPreview: "true" } }),
   );
   await useThemeStore.persist.rehydrate();
-  expect(useThemeStore.getState()).toMatchObject({ theme: "system", look: "standard" });
+  expect(useThemeStore.getState()).toMatchObject({
+    theme: "system",
+    look: "standard",
+    designPreview: false,
+  });
+});
+
+it("persists the design choice alongside theme and look without registering an account edit", async () => {
+  useThemeStore.getState().setLook("paper");
+  const { editRevision } = useThemeStore.getState();
+  useThemeStore.getState().setDesignPreview(true);
+  await useThemeStore.persist.rehydrate();
+  expect(useThemeStore.getState()).toMatchObject({
+    designPreview: true,
+    editRevision,
+    look: "paper",
+  });
+  expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).toMatchObject({
+    state: { designPreview: true, look: "paper" },
+  });
 });

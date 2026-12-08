@@ -13283,6 +13283,8 @@
     "reducedMotion": "Wyłączona, gdy animacje są ograniczone"
   },
   "appearance": {
+    "designPreview": "Wypróbuj nowy wygląd",
+    "designPreviewHint": "Korzystaj z nowej nawigacji i nowego widoku czatu w tej przeglądarce.",
     "description": "Motyw, styl i język są zapisane na koncie; animacje dotyczą tej przeglądarki.",
     "theme": "Motyw",
     "voiceGlowHint": "Jak pole czatu reaguje na Twój głos podczas dyktowania",

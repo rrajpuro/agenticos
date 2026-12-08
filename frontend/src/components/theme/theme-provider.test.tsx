@@ -1,6 +1,6 @@
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { THEME_STORAGE_KEY } from "@/lib/appearance";
+import { DESIGN_ATTRIBUTE, THEME_STORAGE_KEY } from "@/lib/appearance";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -69,7 +69,7 @@ beforeEach(() => {
   // The motion preference is a mock that outlives the test that set it.
   reducedMotion(false);
   root().classList.remove("light", "dark");
-  useThemeStore.setState({ theme: "light", look: "standard" });
+  useThemeStore.setState({ theme: "light", look: "standard", designPreview: false });
 });
 
 afterEach(() => {
@@ -284,6 +284,18 @@ describe("the look", () => {
     expect(rehydrate).toHaveBeenCalledTimes(1);
     unmount();
   });
+});
+
+it("applies and removes the preview in place while preserving the chosen theme and look", () => {
+  useThemeStore.setState({ theme: "dark", look: "graphite" });
+  render(<ThemeProvider>{null}</ThemeProvider>);
+  expect(root()).not.toHaveAttribute(DESIGN_ATTRIBUTE);
+  act(() => useThemeStore.getState().setDesignPreview(true));
+  expect(root()).toHaveAttribute(DESIGN_ATTRIBUTE, "preview");
+  expect(root()).toHaveClass("dark");
+  act(() => useThemeStore.getState().setDesignPreview(false));
+  expect(root()).not.toHaveAttribute(DESIGN_ATTRIBUTE);
+  expect(root()).toHaveAttribute("data-look", "graphite");
 });
 
 describe("following the system", () => {

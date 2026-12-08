@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 
 import {
+  DropdownMenuCheckboxItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -65,7 +66,7 @@ const THEME_LABEL: Record<Theme, string> = {
 export function AppearanceMenu() {
   const t = useTranslations("theme");
   const ta = useTranslations("appearance");
-  const { theme, setTheme, look, setLook } = useThemeStore();
+  const { theme, setTheme, look, setLook, designPreview, setDesignPreview } = useThemeStore();
   const resolved = useResolvedTheme();
   // `false` on the server, `true` once hydrated - `useMounted` says why.
   const mounted = useMounted();
@@ -85,6 +86,14 @@ export function AppearanceMenu() {
         ) : null}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-56">
+        <DropdownMenuCheckboxItem
+          checked={mounted && designPreview}
+          disabled={!mounted}
+          onCheckedChange={setDesignPreview}
+        >
+          {ta("designPreview")}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-muted-foreground text-xs">
           {ta("theme")}
         </DropdownMenuLabel>

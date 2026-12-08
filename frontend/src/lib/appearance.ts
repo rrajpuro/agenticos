@@ -34,6 +34,9 @@ export const THEME_STORAGE_KEY = "theme-storage";
 /** The attribute on `<html>` every look's tokens key off. */
 export const LOOK_ATTRIBUTE = "data-look";
 
+/** The opt-in console layout, independent of the account's look and theme. */
+export const DESIGN_ATTRIBUTE = "data-design";
+
 /** Set to the platform (`macos`, …) when the page is inside the desktop app. */
 export const SHELL_ATTRIBUTE = "data-shell";
 
@@ -65,7 +68,8 @@ export const APPEARANCE_BOOTSTRAP_SCRIPT =
   "(function(){var d=document.documentElement,h=window.__AGENTICOS_SHELL__;" +
   `var l=${JSON.stringify(DESKTOP_PLATFORMS)}.indexOf(h&&h.platform)>=0?"glass":"standard";try{` +
   `var s=JSON.parse(localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||"{}").state;` +
-  `if(s&&${JSON.stringify(LOOKS)}.indexOf(s.look)>=0)l=s.look` +
+  `if(s&&${JSON.stringify(LOOKS)}.indexOf(s.look)>=0)l=s.look;` +
+  `if(s&&s.designPreview===true)d.setAttribute(${JSON.stringify(DESIGN_ATTRIBUTE)},"preview")` +
   `}catch(e){}if(l!=="standard")d.setAttribute(${JSON.stringify(LOOK_ATTRIBUTE)},l);` +
   'if(h&&typeof h.platform==="string"){' +
   `if(h.window==="main"&&${DESKTOP_SETUP_PATH}.test(window.location.pathname))d.setAttribute(${JSON.stringify(DESKTOP_SETUP_ATTRIBUTE)},"");` +

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   APPEARANCE_BOOTSTRAP_SCRIPT,
+  DESIGN_ATTRIBUTE,
   DESKTOP_SETUP_ATTRIBUTE,
   isLook,
   LOOK_ATTRIBUTE,
@@ -33,6 +34,7 @@ afterEach(() => {
   root().style.removeProperty("--shell-inset-top");
   root().style.removeProperty("--shell-inset-bottom");
   for (const attribute of [
+    DESIGN_ATTRIBUTE,
     LOOK_ATTRIBUTE,
     SHELL_ATTRIBUTE,
     SHELL_WINDOW_ATTRIBUTE,
@@ -52,6 +54,18 @@ describe("isLook", () => {
 });
 
 describe("the appearance bootstrap", () => {
+  it("paints the preview only for an explicit opt-in, independently of the look", () => {
+    for (const designPreview of [undefined, "true", false, true]) {
+      localStorage.setItem(
+        THEME_STORAGE_KEY,
+        JSON.stringify({ state: { theme: "dark", look: "paper", designPreview } }),
+      );
+      boot();
+      expect(root().getAttribute(DESIGN_ATTRIBUTE)).toBe(designPreview === true ? "preview" : null);
+      expect(root().getAttribute(LOOK_ATTRIBUTE)).toBe("paper");
+    }
+  });
+
   it("puts the stored look on <html> before the theme provider runs", () => {
     localStorage.setItem(
       THEME_STORAGE_KEY,

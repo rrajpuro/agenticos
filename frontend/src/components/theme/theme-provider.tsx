@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import {
   DESKTOP_SETUP_ATTRIBUTE,
+  DESIGN_ATTRIBUTE,
   isDesktopSetupPath,
   LOOK_ATTRIBUTE,
   THEME_STORAGE_KEY,
@@ -88,7 +89,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     () => true,
     () => false,
   );
-  const { theme, look } = useThemeStore();
+  const { theme, look, designPreview } = useThemeStore();
   const setupPage = isDesktopSetupPath(usePathname());
   useLayoutEffect(() => {
     const shell = readShellInfo();
@@ -101,6 +102,13 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   useEffect(() => {
     if (hydrated) applyLook(look);
   }, [look, hydrated]);
+
+  useLayoutEffect(() => {
+    if (!hydrated) return;
+    const root = document.documentElement;
+    if (designPreview) root.setAttribute(DESIGN_ATTRIBUTE, "preview");
+    else root.removeAttribute(DESIGN_ATTRIBUTE);
+  }, [designPreview, hydrated]);
 
   // The desktop app's console window draws its material and its title bar in
   // the chosen mode, and builds itself that way on the next launch - so the

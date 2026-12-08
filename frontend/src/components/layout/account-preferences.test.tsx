@@ -36,10 +36,21 @@ async function openSubmenu(name: RegExp) {
 beforeEach(() => {
   env.mounted = true;
   env.push.mockClear();
-  useThemeStore.setState({ theme: "system", look: "standard" });
+  useThemeStore.setState({ theme: "system", look: "standard", designPreview: false });
 });
 
 describe("AppearanceMenu", () => {
+  it("can turn off the active design preview from the current page with the keyboard", async () => {
+    useThemeStore.setState({ designPreview: true });
+    inMenu(<AppearanceMenu />);
+    await openSubmenu(/Appearance/);
+    const item = screen.getByRole("menuitemcheckbox", { name: "Preview the new design" });
+    expect(item).toBeChecked();
+    item.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(useThemeStore.getState().designPreview).toBe(false);
+  });
+
   it("switches the theme", async () => {
     inMenu(<AppearanceMenu />);
     expect(screen.getByRole("menuitem", { name: /Appearance/ })).toHaveTextContent("Standard");
