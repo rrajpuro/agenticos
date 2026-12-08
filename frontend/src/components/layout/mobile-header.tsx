@@ -46,6 +46,7 @@ export function MobileHeader() {
 
   return (
     <header
+      data-console-mobile-header
       className={cn(
         "bg-background sticky top-0 z-40 flex h-14 w-full shrink-0 items-center gap-2 border-b border-transparent px-3 transition-colors duration-[var(--duration-fast)] md:hidden",
         // The bar's edge shows once the page runs under it, as a phone's own bars do.

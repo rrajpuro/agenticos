@@ -79,6 +79,7 @@ export function SidebarShell({
         <SidebarPromotions promotions={promotions} collapsed={collapsed} onNavigate={onNavigate} />
       )}
       <div
+        data-sidebar-footer
         className={cn(
           "flex shrink-0 flex-col gap-1 py-2",
           collapsed ? "items-center px-1" : "px-3",

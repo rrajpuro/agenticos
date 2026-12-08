@@ -1,4 +1,5 @@
 import { DiagnosticsPresence } from "@/components/layout/diagnostics-presence";
+import "./design-preview.css";
 import { ReleaseNotes } from "@/components/layout/release-notes";
 import { Suspense } from "react";
 

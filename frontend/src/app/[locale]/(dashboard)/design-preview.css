@@ -1,0 +1,189 @@
+/* The console's opt-in workspace. Keep the user's palette and use its semantic
+   colors throughout, including custom deployment looks and forced dark mode. */
+:root[data-design="preview"] {
+  & [data-chat-shell],
+  & [data-console-drawer] {
+    --workspace-navigation: color-mix(in oklab, var(--color-sidebar) 95%, var(--color-foreground));
+    --workspace-line: color-mix(in oklab, var(--color-foreground) 14%, var(--color-background));
+    --workspace-selection: color-mix(in oklab, var(--color-brand) 11%, var(--color-card));
+  }
+
+  & :is([data-app-sidebar], [data-console-drawer]) {
+    background: var(--workspace-navigation);
+  }
+
+  & [data-app-sidebar] {
+    border-inline-end: 1px solid var(--workspace-line);
+  }
+
+  & .console-rail-brand {
+    display: block;
+    margin-block-end: 0.25rem;
+  }
+
+  & [data-app-sidebar] [data-titlebar] {
+    border-block-end: 1px solid var(--workspace-line);
+    margin-block-end: 0.5rem;
+  }
+
+  & [data-app-sidebar]:not([data-collapsed]) [data-titlebar] {
+    height: 2.75rem;
+  }
+
+  &
+    :is([data-app-sidebar], [data-console-drawer])
+    :is([data-tour="chat-start"], .sidebar-nav-link) {
+    border-radius: 0.375rem;
+  }
+
+  & :is([data-app-sidebar], [data-console-drawer]) [data-tour="chat-start"] {
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
+  & :is([data-app-sidebar], [data-console-drawer]) [data-tour="chat-start"]:hover {
+    background: var(--color-primary-hover);
+  }
+
+  & [data-sidebar-footer] {
+    border-block-start: 1px solid var(--workspace-line);
+  }
+
+  & :is([data-app-sidebar], [data-console-drawer]) .sidebar-nav-link[aria-current="page"],
+  & [data-conversation-sidebar] [data-conversation-layout]:has(> [aria-current="page"]) {
+    color: var(--color-foreground);
+    background: var(--workspace-selection);
+    box-shadow: inset 2px 0 var(--color-brand);
+  }
+
+  & [data-conversation-sidebar] {
+    border-inline-end: 1px solid var(--workspace-line);
+    background: var(--color-sidebar);
+  }
+
+  & [data-conversation-sidebar] > [data-tauri-drag-region] {
+    border-block-end: 1px solid var(--workspace-line);
+    margin-block-end: 0.5rem;
+  }
+
+  & [data-conversation-sidebar] h2 {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  & [data-conversation-layout] {
+    border-radius: 0.375rem;
+  }
+
+  & [data-console-viewport],
+  & [data-chat-layout] {
+    background: var(--color-card);
+  }
+
+  & [data-chat-layout] {
+    --chat-content-width: 50rem;
+  }
+
+  & [data-chat-layout] .chat-home-timeline {
+    --chat-content-width: 45rem;
+  }
+
+  & [data-chat-layout] .composer-box {
+    background: var(--color-background);
+    border: 1px solid var(--workspace-line);
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 4px color-mix(in oklab, var(--color-foreground) 5%, transparent);
+  }
+
+  & [data-chat-layout] .composer-box:focus-within {
+    border-color: var(--color-ring);
+  }
+
+  & [data-chat-layout] .chat-input-primary-face {
+    border-radius: 0.5rem;
+  }
+
+  & [data-chat-layout] [data-chat-user-bubble] {
+    border-inline-start: 2px solid var(--color-brand);
+    border-radius: 0.375rem;
+    background: var(--color-muted);
+  }
+
+  & [data-chat-layout] .chat-home-timeline [data-chat-welcome-avatar]::before {
+    display: none;
+  }
+
+  & [data-chat-layout] .chat-home-timeline [data-chat-welcome-heading] > h2 {
+    font-family: var(--font-mono);
+    font-size: clamp(1.15rem, 2.5cqi, 1.65rem);
+    font-weight: 500;
+  }
+
+  & [data-chat-layout] .chat-home-timeline .chat-home-starters [data-chat-welcome-hints] button {
+    border-radius: 0.375rem;
+  }
+
+  & [data-console-viewport] [data-widget-surface="card"] {
+    border: 1px solid var(--workspace-line);
+    border-radius: 0.5rem;
+  }
+
+  & [data-console-viewport] .console-page-title {
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  & [data-console-mobile-header] {
+    border-block-end-color: var(--color-border);
+    background: var(--color-sidebar);
+  }
+}
+
+/* One command search is visible in each layout. On phones the drawer keeps
+   its own search and the transcript keeps its full height above the keyboard. */
+@media (min-width: 48rem) {
+  :root[data-design="preview"] {
+    & [data-console-viewport] {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+
+    & [data-app-sidebar] [data-command-search],
+    & [data-console-viewport] :is(.chat-window-drag-region, .window-drag-strip) {
+      display: none;
+    }
+
+    & .console-workspace-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      gap: 1rem;
+      height: 2.75rem;
+      padding-inline: 1rem;
+      border-block-end: 1px solid var(--workspace-line);
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    & .console-workspace-bar [data-command-search] {
+      justify-content: flex-start;
+      gap: 0.5rem;
+      width: clamp(11rem, 18vw, 16rem);
+      height: 1.875rem;
+      padding-inline: 0.625rem;
+      border: 1px solid var(--workspace-line);
+      border-radius: 0.375rem;
+      background: var(--color-card);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+    }
+
+    & .console-workspace-bar [data-command-search]:hover {
+      background: var(--color-control-hover);
+    }
+  }
+}

@@ -404,7 +404,11 @@ export function AppSidebar() {
           collapsed ? "flex-col gap-1 px-2 py-2" : "h-14 gap-1 px-3",
         )}
       >
-        {collapsed ? null : (
+        {collapsed ? (
+          <div className="console-rail-brand hidden">
+            <BrandLink markOnly />
+          </div>
+        ) : (
           <div className="min-w-0 flex-1">
             <BrandLink />
           </div>

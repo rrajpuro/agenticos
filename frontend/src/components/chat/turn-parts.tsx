@@ -453,6 +453,7 @@ export function TextBubble({
     // line drawn round it.
     return (
       <div
+        data-chat-user-bubble
         className={cn(
           "bg-foreground/[0.07] text-foreground relative rounded-2xl",
           compact ? "px-3 py-1.5" : "px-3 py-2 sm:px-4 sm:py-2.5",
