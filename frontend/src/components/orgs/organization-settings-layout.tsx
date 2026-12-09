@@ -4,21 +4,11 @@ import { createContext, useContext, useId, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import {
-  Archive,
-  Building2,
-  CreditCard,
-  History,
-  LockKeyhole,
-  Network,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  UsersRound,
-} from "lucide-react";
+import { Building2 } from "lucide-react";
 
+import { useOrganizationSettingsNavigation } from "@/hooks/use-organization-settings-navigation";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { PageTabs, type PageTab } from "@/components/dashboard/page-tabs";
+import { PageTabs } from "@/components/dashboard/page-tabs";
 import { SetupIndicator } from "@/components/settings/setup-indicator";
 import { OrganizationProfileSettings } from "@/components/teams/organization-profile-settings";
 import {
@@ -30,9 +20,7 @@ import {
   DialogTitle,
   EntityAvatar,
 } from "@/components/ui";
-import { useAssistant } from "@/hooks/use-assistant";
-import { useOrganizationList, useTenantId } from "@/hooks/use-organizations";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useOrganizationList } from "@/hooks/use-organizations";
 import { useSystemAgents } from "@/hooks/use-system-agents";
 import { useUrlState } from "@/hooks/use-url-state";
 import { stripLocale } from "@/lib/active-route";
@@ -44,10 +32,8 @@ import {
   systemAgentSetupHints,
   voiceSetupHints,
 } from "@/lib/setup-hints";
-import { useOrgStore } from "@/stores";
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
 import type { Organization } from "@/types";
-import { Perm } from "@/types/permissions";
 
 type MemberTab = "members" | "governance" | "security" | "account-activity" | "assistant";
 
@@ -73,31 +59,23 @@ export function OrganizationSettingsLayout({ id, children }: { id: string; child
   const pathname = stripLocale(usePathname());
   const { data: orgs } = useOrganizationList();
   const org = orgs?.find((item) => item.id === id);
-  const { can } = usePermissions();
-  const activeOrgId = useOrgStore((state) => state.activeOrgId);
-  const tenantId = useTenantId();
-  const memberHref = ROUTES.ORG_MEMBERS(id);
+  const {
+    memberHref,
+    routes,
+    tabs,
+    assistant,
+    canSettings,
+    canSeeAllAccountActivity,
+    canBudget,
+    canGovern,
+    canConfigureAssistant,
+    canSystemServices,
+    canShowServices,
+  } = useOrganizationSettingsNavigation(id);
   const memberPage = pathname === memberHref;
-  const canManage = tenantId === id && can(Perm.membersManage);
-  const canSettings = tenantId === id && can(Perm.orgSettings);
-  const canSeeAllAccountActivity = tenantId === id && can(Perm.orgDelete);
-  const canBudget = tenantId === id && can(Perm.budgetsManage);
-  const canGovern = canBudget || (tenantId === id && can(Perm.approvalsDecide)) || canSettings;
-  const { assistant } = useAssistant({ enabled: activeOrgId === id });
-  const canConfigureAssistant =
-    activeOrgId === id && !!assistant?.can_configure && !!assistant.agent_id;
-  const canSystemServices = canBudget;
-  const canShowServices =
-    canConfigureAssistant || canSystemServices || canSettings || tenantId !== id;
   const { roles: systemRoles, error: systemRolesError } = useSystemAgents(canSystemServices);
   const [tabParam, setTabParam] = useUrlState("tab");
 
-  const routes = {
-    governance: `${memberHref}?tab=governance`,
-    security: `${memberHref}?tab=security`,
-    "account-activity": `${memberHref}?tab=account-activity`,
-    assistant: `${memberHref}?tab=assistant`,
-  };
   const requestedTab = tabParam === "voice" || tabParam === "proactivity" ? "assistant" : tabParam;
   const tab: MemberTab =
     (requestedTab === "governance" && canGovern) ||
@@ -115,51 +93,6 @@ export function OrganizationSettingsLayout({ id, children }: { id: string; child
       ? (systemRoles ?? []).flatMap(systemAgentSetupHints)
       : []),
   ];
-  const tabs: PageTab[] = [
-    { href: memberHref, labelKey: "members", icon: Users, tour: "org-tab-members" },
-    { href: ROUTES.ORG_ROLES(id), labelKey: "roles", icon: ShieldCheck, tour: "org-tab-roles" },
-    { href: ROUTES.ORG_GROUPS(id), labelKey: "groups", icon: UsersRound, tour: "org-tab-groups" },
-  ];
-  if (canManage)
-    tabs.push({
-      href: ROUTES.ORG_DIRECTORY(id),
-      labelKey: "directory",
-      icon: Network,
-      tour: "org-tab-directory",
-    });
-  if (canGovern)
-    tabs.push({
-      href: routes.governance,
-      labelKey: "budgetAndApprovals",
-      icon: CreditCard,
-      tour: "org-tab-governance",
-    });
-  if (canSettings)
-    tabs.push({
-      href: routes.security,
-      labelKey: "security",
-      icon: LockKeyhole,
-      tour: "org-tab-security",
-    });
-  if (canSeeAllAccountActivity)
-    tabs.push({ href: routes["account-activity"], labelKey: "accountActivity", icon: History });
-  if (canSettings)
-    tabs.push({
-      href: ROUTES.ORG_RETENTION(id),
-      labelKey: "dataRetention",
-      icon: Archive,
-      tour: "org-tab-retention",
-    });
-  if (canShowServices)
-    tabs.push({
-      href: routes.assistant,
-      labelKey: "aiAndServices",
-      icon: Sparkles,
-      tour: "org-tab-assistant",
-      descriptionId: hints.length ? setupId : undefined,
-      indicator: <SetupIndicator hints={hints} className="-me-1.5" focusable={false} />,
-    });
-
   const workspaceOpen = memberPage && tabParam === "profile";
   const closeWorkspace = () =>
     useUnsavedChangesStore.getState().leave(() => setTabParam(null), [`org-profile:${id}`]);
@@ -221,15 +154,26 @@ export function OrganizationSettingsLayout({ id, children }: { id: string; child
         />
         <div data-tour="org-tabs" className="min-w-0 shrink-0">
           <PageTabs
-            tabs={tabs.map((entry) =>
-              memberPage && (entry.href === memberHref || entry.href.startsWith(`${memberHref}?`))
+            tabs={tabs.map((tab) => {
+              const entry =
+                tab.labelKey === "aiAndServices"
+                  ? {
+                      ...tab,
+                      descriptionId: hints.length ? setupId : undefined,
+                      indicator: (
+                        <SetupIndicator hints={hints} className="-me-1.5" focusable={false} />
+                      ),
+                    }
+                  : tab;
+              return memberPage &&
+                (entry.href === memberHref || entry.href.startsWith(`${memberHref}?`))
                 ? {
                     ...entry,
                     onActivate: () =>
                       switchTab(new URLSearchParams(entry.href.split("?")[1]).get("tab")),
                   }
-                : entry,
-            )}
+                : entry;
+            })}
             activeHref={memberPage && tab !== "members" ? routes[tab] : pathname}
             overflow="scroll"
             ariaLabel={t("organizations")}

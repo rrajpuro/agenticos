@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, ShieldCheck, Users } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { PageTab } from "@/components/dashboard/page-tabs";
@@ -11,15 +11,18 @@ import { SearchInput } from "@/components/ui/list-controls";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useShell } from "@/hooks/use-shell";
 import { useUrlState } from "@/hooks/use-url-state";
-import { ROUTES } from "@/lib/constants";
+import { useOrganizationSettingsNavigation } from "@/hooks/use-organization-settings-navigation";
+import { isAppAdmin } from "@/lib/utils";
 import { isDesktopShell } from "@/lib/desktop/shell";
 import { CONFIGURATION_GROUPS, presentedNavigation } from "@/lib/nav-sections";
-import { useOrgStore } from "@/stores";
+import { useAuthStore } from "@/stores";
+import { useTenantId } from "@/hooks/use-organizations";
 
 import { ADMIN_TABS } from "../admin/admin-tabs";
 import { SETTINGS_TABS } from "./settings-tabs";
 
 export function SettingsHub() {
+  const labels = useTranslations();
   const t = useTranslations("pages.settings");
   const nav = useTranslations("nav");
   const common = useTranslations("common");
@@ -30,7 +33,9 @@ export function SettingsHub() {
   const permissions = usePermissions();
   const presentation = useConsolePresentation();
   const desktop = isDesktopShell(useShell());
-  const orgId = useOrgStore((state) => state.activeOrgId);
+  const orgId = useTenantId();
+  const deploymentAdmin = useAuthStore((state) => isAppAdmin(state.user));
+  const organization = useOrganizationSettingsNavigation(orgId);
   // Personal sidebar choices only shorten the rail. The organization still
   // determines which destinations it offers in this directory.
   const offered =
@@ -40,37 +45,49 @@ export function SettingsHub() {
   const sections: { title: string; items: readonly PageTab[] }[] = [];
   for (const group of presentedNavigation(CONFIGURATION_GROUPS, offered)) {
     if (group.adminOnly) {
-      if (permissions.isAppAdmin)
+      if (deploymentAdmin)
         sections.push({ title: admin("workspaceAdministration"), items: ADMIN_TABS });
       continue;
     }
     const items: PageTab[] = group.items.filter(
       (item) => !item.permission || permissions.can(item.permission),
     );
-    if (group.switcherOnly && orgId)
-      items.unshift(
-        { labelKey: "members", href: ROUTES.ORG_MEMBERS(orgId), icon: Users },
-        { labelKey: "roles", href: ROUTES.ORG_ROLES(orgId), icon: ShieldCheck },
-      );
+    if (group.switcherOnly && orgId) {
+      // The standalone groups page already indexes the same workspace departments.
+      items.unshift(...organization.tabs.filter((tab) => tab.labelKey !== "groups"));
+    }
     const title =
       group.labelKey === "build"
         ? t("agentWorkflowSetup")
         : group.labelKey === "knowledge"
           ? t("knowledgeAndData")
-          : nav(group.labelKey!);
+          : nav(group.labelKey ?? "workspace");
     sections.push({ title, items });
   }
   sections.push({
     title: t("settings"),
     items: SETTINGS_TABS.filter((tab) => desktop || !tab.shellOnly),
   });
+  const modelTerms = [
+    labels("chat.modelPicker.allModels"),
+    labels("start.modelSetup.changeProvider"),
+    labels("pages.admin.serviceModelAccessDetail"),
+  ];
+  const searchTerms: Record<string, string[]> = {
+    agents: modelTerms,
+    aiAndServices: modelTerms,
+    profile: modelTerms,
+    mcpServers: [labels("pages.agents.mcpServers")],
+  };
   const matches = (label: string) => label.toLocaleLowerCase(locale).includes(term);
   const results = sections
     .map((group) => ({
       ...group,
       items: matches(group.title)
         ? group.items
-        : group.items.filter((item) => matches(nav(item.labelKey))),
+        : group.items.filter(
+            (item) => matches(nav(item.labelKey)) || searchTerms[item.labelKey]?.some(matches),
+          ),
     }))
     .filter((group) => group.items.length > 0);
   const failed = presentation.problem || permissions.error;
