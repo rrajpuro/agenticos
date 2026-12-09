@@ -37,7 +37,13 @@ import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
  * `compact` is the collapsed rail, where it does not: the avatar alone opens
  * the same menu. Its identity header keeps the account visible on either layout.
  */
-export function SidebarUser({ compact = false }: { compact?: boolean }) {
+export function SidebarUser({
+  compact = false,
+  preview = false,
+}: {
+  compact?: boolean;
+  preview?: boolean;
+}) {
   const { user, logout } = useAuth();
   const avatarVersion = useAuthStore((s) => s.avatarVersion);
   const t = useTranslations("nav");
@@ -123,13 +129,15 @@ export function SidebarUser({ compact = false }: { compact?: boolean }) {
             `/settings` opens on the same tab, so the menu offered a choice
             between two labels for one destination - which reads as two places
             until you click both. */}
-        <DropdownMenuItem asChild>
-          <Link href={ROUTES.SETTINGS_PROFILE}>
-            <UserCircle className="h-4 w-4" />
-            {t("profileAndSettings")}
-          </Link>
-        </DropdownMenuItem>
-        {isAppAdmin(user) && (
+        {!preview && (
+          <DropdownMenuItem asChild>
+            <Link href={ROUTES.SETTINGS_PROFILE}>
+              <UserCircle className="h-4 w-4" />
+              {t("profileAndSettings")}
+            </Link>
+          </DropdownMenuItem>
+        )}
+        {!preview && isAppAdmin(user) && (
           <DropdownMenuItem asChild>
             <Link href={ROUTES.ADMIN}>
               <ShieldCheck className="h-4 w-4" aria-hidden />

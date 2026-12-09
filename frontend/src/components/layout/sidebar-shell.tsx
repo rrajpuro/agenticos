@@ -4,7 +4,12 @@
  * stay above the scrollable destinations; notifications and account stay below. */
 
 import Link from "next/link";
-import { SquarePen } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useDesignPreview } from "@/hooks/use-design-preview";
+import { SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
+import { ROUTES } from "@/lib/constants";
+import { settingsIsActive } from "@/lib/nav-sections";
+import { Settings, SquarePen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, type ReactNode } from "react";
 
@@ -33,6 +38,9 @@ export function SidebarShell({
   drawer?: boolean;
 }) {
   const t = useTranslations("workspaceHome");
+  const nav = useTranslations("nav");
+  const preview = useDesignPreview();
+  const pathname = usePathname();
   // Groups opened past the column's height scroll under the footer; the fade
   // says so instead of half an icon peeking out above it.
   const destinations = useRef<HTMLDivElement>(null);
@@ -89,13 +97,26 @@ export function SidebarShell({
             here too, which filed "set this once" beside "find something" under
             four unlabelled glyphs; they are named rows in the account menu
             below now. */}
+        {preview && (
+          <Link
+            href={ROUTES.SETTINGS}
+            onClick={onNavigate}
+            aria-current={settingsIsActive(pathname) ? "page" : undefined}
+            aria-label={collapsed ? nav("settings") : undefined}
+            title={collapsed ? nav("settings") : undefined}
+            className={cn(SIDEBAR_NAV_LINK, collapsed ? "w-9 justify-center" : "gap-2.5 px-2.5")}
+          >
+            <Settings className="size-[18px]" strokeWidth={1.75} aria-hidden />
+            {!collapsed && nav("settings")}
+          </Link>
+        )}
         <div className={cn("flex items-center gap-0.5", collapsed && "flex-col")}>
           {!drawer && <NotificationBell variant="icon" />}
-          <ConsoleNavigationDialog compact sidebar />
+          {!preview && <ConsoleNavigationDialog compact sidebar />}
           <SidebarDesktopOffer promotions={promotions} />
           <ConsoleVersion collapsed={collapsed} />
         </div>
-        <SidebarUser compact={collapsed} />
+        <SidebarUser compact={collapsed} preview={preview} />
       </div>
     </>
   );

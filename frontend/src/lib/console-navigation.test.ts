@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, it } from "vitest";
-import { CONFIGURABLE_NAVIGATION_GROUPS, NAV_GROUPS, presentedNavigation } from "./nav-sections";
+import {
+  CONFIGURABLE_NAVIGATION_GROUPS,
+  CONFIGURATION_GROUPS,
+  NAV_GROUPS,
+  OPERATIONS_GROUPS,
+  presentedNavigation,
+  settingsIsActive,
+  operationIsActive,
+} from "./nav-sections";
 
 it("keeps the API navigation vocabulary aligned with the actual registry", () => {
   const source = readFileSync(
@@ -26,4 +34,38 @@ it("keeps Documents visible without a collapsed builder section in the simple pr
   const knowledge = groups.find((group) => group.labelKey === "knowledge");
   expect(knowledge?.collapsible).toBe(false);
   expect(knowledge?.items.map((item) => item.labelKey)).toEqual(["documents"]);
+});
+
+it("keeps the same policy and permission on operational and configuration destinations", () => {
+  const catalog = NAV_GROUPS.flatMap((group) => group.items);
+  for (const entry of OPERATIONS_GROUPS.flatMap((group) => group.items)) {
+    const original = catalog.find((item) => item.labelKey === entry.labelKey);
+    expect(original).toBeDefined();
+    expect(entry.permission).toBe(original?.permission);
+  }
+  expect(CONFIGURATION_GROUPS.flatMap((group) => group.items.map((item) => item.href))).toEqual(
+    expect.arrayContaining(["/agents", "/rag", "/workflows", "/mcp-servers", "/admin"]),
+  );
+  for (const page of [
+    "/en/skills/s1",
+    "/pl/settings/profile",
+    "/workflows/wf",
+    "/rag/kb",
+    "/orgs/acme/members",
+    "/admin",
+  ]) {
+    expect(settingsIsActive(page), page).toBe(true);
+  }
+  for (const page of [
+    "/chat",
+    "/rag/search",
+    "/workflows/launch",
+    "/pl/workflows/wf/runs",
+    "/workflows/wf/runs/r1",
+    "/workflows/runs",
+    "/projects/123",
+  ]) {
+    expect(settingsIsActive(page), page).toBe(false);
+  }
+  expect(operationIsActive("/pl/workflows/wf/runs/r1", "/workflows/launch")).toBe(true);
 });

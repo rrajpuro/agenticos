@@ -49,8 +49,11 @@ import { useWaitingWorkflowQuestions } from "@/hooks/use-waiting-workflow-questi
 import { usePermissions } from "@/hooks/use-permissions";
 import { cn } from "@/lib/utils";
 import { useSidebarStore } from "@/stores";
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import {
   NAV_GROUPS,
+  OPERATIONS_GROUPS,
+  operationIsActive,
   presentedNavigation,
   isActive,
   type NavGroup,
@@ -70,8 +73,10 @@ function NavLink({
 }) {
   const pathname = usePathname();
   const t = useTranslations("nav");
-  const active = item.exact ? stripLocale(pathname) === item.href : isActive(pathname, item.href);
-  const label = t(item.labelKey);
+  const active = item.exact
+    ? stripLocale(pathname) === item.href
+    : operationIsActive(pathname, item.href);
+  const label = t(item.displayKey ?? item.labelKey);
 
   return (
     <Link
@@ -147,6 +152,7 @@ export function SidebarNav({
   onNavigate?: () => void;
   collapsed?: boolean;
 }) {
+  const preview = useDesignPreview();
   const nav = useRef<HTMLElement>(null);
   const pathname = usePathname();
   useEffect(() => {
@@ -168,7 +174,7 @@ export function SidebarNav({
         </button>
       </div>
     );
-  const groups = presentedNavigation(NAV_GROUPS, navigation)
+  const groups = presentedNavigation(preview ? OPERATIONS_GROUPS : NAV_GROUPS, navigation)
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => !item.permission || can(item.permission)),
@@ -194,7 +200,7 @@ export function SidebarNav({
           collapsed={collapsed}
         />
       ))}
-      <SidebarMore onNavigate={onNavigate} collapsed={collapsed} />
+      <SidebarMore preview={preview} onNavigate={onNavigate} collapsed={collapsed} />
     </nav>
   );
 }

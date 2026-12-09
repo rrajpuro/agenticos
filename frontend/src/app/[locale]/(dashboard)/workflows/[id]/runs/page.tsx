@@ -22,6 +22,7 @@ import { RunHistory } from "@/components/workflows/runs/run-history";
 import { StartRunDialog } from "@/components/workflows/runs/start-run-dialog";
 import { WorkflowStats } from "@/components/workflows/runs/workflow-stats";
 import { usePermissions, useWorkflow, useWorkflowRuns, useWorkflowVersion } from "@/hooks";
+import { useUrlState } from "@/hooks/use-url-state";
 import { ROUTES } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/api-error";
 import { DIALOG_FORM, DIALOG_SCROLL } from "@/lib/dialog-sizes";
@@ -31,6 +32,7 @@ import {
   declaredInputSchema,
   sampleRunInput,
   startsByHand,
+  hasManualVersion,
   entryNodes,
   entryGraph,
 } from "@/lib/workflows/triggers";
@@ -56,24 +58,31 @@ export default function WorkflowRunsPage({ params }: PageProps) {
   const router = useRouter();
   const ts = useTranslations("pages.workflows.stats");
   const { workflow } = useWorkflow(id);
-  const [startOpen, setStartOpen] = useState(false);
+  const [launch, setLaunch] = useUrlState("launch");
+  const operational = launch === "run" || launch === "history";
+  const [startClassic, setStartClassic] = useState(false);
+  const startOpen = operational ? launch === "run" : startClassic;
+  const setStartOpen = (open: boolean) => {
+    if (operational) setLaunch(open ? "run" : "history");
+    else setStartClassic(open);
+  };
   const { can } = usePermissions();
+  const canRunLive =
+    can(Perm.workflowsRun) &&
+    !!workflow &&
+    hasManualVersion(workflow) &&
+    (!operational || workflow.status !== "archived");
   // The live version's graph, only once the dialog is open: its trigger's fields
   // are what a real run is asked for.
   const {
     version: live,
     error: liveError,
     refetch: refetchLive,
-  } = useWorkflowVersion(id, startOpen ? (workflow?.current_version_id ?? null) : null);
-  const canTest = can(Perm.workflowsEdit) && workflow?.status !== "archived";
-  // Only a version that starts by hand is started from here: every other
-  // trigger has its own surface, and the server refuses this door for it.
-  const canRunLive =
-    can(Perm.workflowsRun) &&
-    workflow?.current_version_id != null &&
-    (workflow.live_triggers?.length
-      ? workflow.live_triggers.some((trigger) => startsByHand(trigger))
-      : startsByHand(workflow.live_trigger));
+  } = useWorkflowVersion(
+    id,
+    startOpen && (!operational || canRunLive) ? (workflow?.current_version_id ?? null) : null,
+  );
+  const canTest = !operational && can(Perm.workflowsEdit) && workflow?.status !== "archived";
   const awaitingContract = canRunLive && (live === undefined || Boolean(liveError));
   const contractBlocksStart = awaitingContract && !canTest;
   const { start } = useWorkflowRuns(id, startOpen && !contractBlocksStart);
@@ -120,8 +129,10 @@ export default function WorkflowRunsPage({ params }: PageProps) {
         // The workflow's crumb waits for its name: "Runs › Runs" while it loads
         // read as a page nested in itself.
         breadcrumbs={[
-          { label: t("title"), href: ROUTES.WORKFLOWS },
-          ...(workflow ? [{ label: workflow.name, href: ROUTES.WORKFLOW_DETAIL(id) }] : []),
+          { label: t("title"), href: operational ? ROUTES.WORKFLOW_LAUNCH : ROUTES.WORKFLOWS },
+          ...(workflow
+            ? [{ label: workflow.name, href: operational ? undefined : ROUTES.WORKFLOW_DETAIL(id) }]
+            : []),
           { label: t("runsTitle") },
         ]}
         actions={
@@ -157,7 +168,7 @@ export default function WorkflowRunsPage({ params }: PageProps) {
           </DialogContent>
         </Dialog>
       )}
-      {startOpen && !contractBlocksStart && (
+      {startOpen && (canTest || canRunLive) && !contractBlocksStart && (
         <StartRunDialog
           open
           onOpenChange={setStartOpen}

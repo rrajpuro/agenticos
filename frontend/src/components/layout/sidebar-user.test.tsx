@@ -136,3 +136,12 @@ it("opens the setup checklist from the account menu without navigating", async (
     window.removeEventListener("agenticos:open-desktop-setup", open);
   }
 });
+
+it("leaves the profile and admin links to the Settings hub in preview", async () => {
+  currentUser.mockReturnValue({ ...OWNER, is_app_admin: true });
+  render(<SidebarUser preview />);
+  await userEvent.click(screen.getByRole("button"));
+  expect(screen.queryByRole("menuitem", { name: "profileAndSettings" })).toBeNull();
+  expect(screen.queryByRole("menuitem", { name: "adminOverview" })).toBeNull();
+  expect(screen.getByRole("menuitem", { name: "logout" })).toBeVisible();
+});

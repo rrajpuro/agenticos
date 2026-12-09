@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useThemeStore } from "@/stores/theme-store";
 import { SidebarShell } from "./sidebar-shell";
 import { version } from "../../../package.json";
 
@@ -10,6 +11,7 @@ vi.mock("@/stores/auth-store", () => ({
 }));
 beforeEach(() => {
   auth.user.is_app_admin = false;
+  useThemeStore.setState({ designPreview: false });
 });
 
 vi.mock("@/components/settings/console-navigation-dialog", () => ({
@@ -211,3 +213,22 @@ it.each([false, true])(
     expect(onNavigate).toHaveBeenCalledOnce();
   },
 );
+
+it.each([
+  { drawer: true, collapsed: false },
+  { drawer: false, collapsed: true },
+])("pins Settings in preview and restores the classic footer (%o)", (layout) => {
+  const close = vi.fn();
+  const view = renderShell({ ...layout, onNavigate: close });
+  expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
+  act(() => useThemeStore.getState().setDesignPreview(true));
+  const link = screen.getByRole("link", { name: "Settings" });
+  expect(link).toHaveAttribute("href", "/settings");
+  expect(view.container.querySelector("[data-sidebar-footer]")).toContainElement(link);
+  expect(screen.queryByRole("button", { name: "Customize sidebar" })).toBeNull();
+  fireEvent.click(link);
+  expect(close).toHaveBeenCalledOnce();
+  act(() => useThemeStore.getState().setDesignPreview(false));
+  expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Customize sidebar" })).toBeVisible();
+});

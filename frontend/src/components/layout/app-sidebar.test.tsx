@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConsolePresentationContext } from "@/components/settings/console-experience-provider";
 import { scrollWithin } from "@/lib/scroll-within";
+import { useThemeStore } from "@/stores/theme-store";
 import { Perm } from "@/types/permissions";
 import { NAV_GROUPS, SidebarNav, isActive, navigationCollapsed } from "./app-sidebar";
 
@@ -54,6 +55,7 @@ vi.mock("@/stores", () => ({
 }));
 
 beforeEach(() => {
+  useThemeStore.setState({ designPreview: false });
   sidebar.closedGroups = [];
   approvals.mockReturnValue(0);
   questions.mockReturnValue(0);
@@ -626,5 +628,57 @@ describe("navigationCollapsed", () => {
     expect(
       navigationCollapsed({ ...base, preferRail: true, stored: true, chatExpanded: true }),
     ).toBe(false);
+  });
+});
+
+describe("the operations preview", () => {
+  it("switches both ways without losing classic destinations", () => {
+    can.mockReturnValue(true);
+    currentPath.mockReturnValue("/workflows/launch");
+    renderNav();
+    expect(screen.getByRole("link", { name: "agents" })).toHaveAttribute("href", "/agents");
+    act(() => useThemeStore.getState().setDesignPreview(true));
+    expect(screen.queryByRole("link", { name: "agents" })).toBeNull();
+    expect(screen.getByRole("link", { name: "workflows" })).toHaveAttribute(
+      "href",
+      "/workflows/launch",
+    );
+    expect(screen.getByRole("link", { name: "workflows" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "knowledge" })).toHaveAttribute("href", "/rag/search");
+    expect(screen.getByRole("link", { name: "activity" })).toHaveAttribute("href", "/runs");
+    expect(screen.getByRole("link", { name: "backgroundWork" })).toHaveAttribute("href", "/work");
+    act(() => useThemeStore.getState().setDesignPreview(false));
+    expect(screen.getByRole("link", { name: "agents" })).toHaveAttribute("href", "/agents");
+    expect(screen.getByRole("link", { name: "workflows" })).toHaveAttribute("href", "/workflows");
+  });
+
+  it("filters the preview rail and personal More menu by presentation and permissions", async () => {
+    useThemeStore.setState({ designPreview: true });
+    can.mockImplementation((permission) => permission === Perm.collectionsView);
+    render(
+      <ConsolePresentationContext.Provider
+        value={{
+          navigation: ["chat", "workflows", "agents"],
+          hiddenNavigation: ["knowledgeBases", "routines", "artifacts"],
+          dashboardDefault: null,
+          pending: false,
+          desktopInstallPrompt: false,
+          productNotices: false,
+          problem: false,
+        }}
+      >
+        <SidebarNav collapsed />
+      </ConsolePresentationContext.Provider>,
+    );
+    expect(screen.getByRole("link", { name: "chat" })).toHaveAttribute("title", "chat");
+    expect(screen.queryByRole("link", { name: "workflows" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "activity" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "more" }));
+    expect(screen.getByRole("menuitem", { name: "knowledge" })).toHaveAttribute(
+      "href",
+      "/rag/search",
+    );
+    expect(screen.queryByRole("menuitem", { name: "routines" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "artifacts" })).toBeNull();
   });
 });

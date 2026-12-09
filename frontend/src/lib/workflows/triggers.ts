@@ -4,6 +4,7 @@ import type {
   NodeDefinition,
   NodeInstance,
   WorkflowGraph,
+  WorkflowRead,
 } from "@/lib/workflows/types";
 
 /**
@@ -140,6 +141,14 @@ export function triggerNodeOf(
  */
 export function startsByHand(liveTrigger: string | null): boolean {
   return liveTrigger === null || BY_HAND_TRIGGERS.has(liveTrigger);
+}
+
+/** Whether the workflow has a published entry that accepts a real manual run. */
+export function hasManualVersion(workflow: WorkflowRead): boolean {
+  if (!workflow.current_version_id) return false;
+  return workflow.live_triggers?.length
+    ? workflow.live_triggers.some(startsByHand)
+    : startsByHand(workflow.live_trigger);
 }
 
 /** A stand-in id for a sample's conversation or record: a test run has none to name. */

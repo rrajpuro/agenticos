@@ -21,7 +21,10 @@ const state = vi.hoisted(() => ({
   inputErrorsInForm: false,
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 vi.mock("@/components/dashboard/page-header", () => ({
   PageHeader: ({ actions }: { actions: React.ReactNode }) => <header>{actions}</header>,
 }));
@@ -213,3 +216,22 @@ it.each(["loading", "failed"])(
     );
   },
 );
+
+it("opens the real input contract for a live launch even when an owner can edit drafts", async () => {
+  state.canTest = true;
+  state.version = { graph: GRAPH };
+  window.history.replaceState(null, "", "?launch=run");
+  try {
+    await mount();
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("button", { name: "Start a run" })).toBeEnabled();
+    fireEvent.change(dialog.getByLabelText("Input (JSON)"), { target: { value: '{"items":[]}' } });
+    await userEvent.click(dialog.getByRole("button", { name: "Start a run" }));
+    expect(state.mutate).toHaveBeenCalledWith(
+      { workflow_id: "wf", mode: "real", entry_node_id: "live-entry", input: { items: [] } },
+      expect.anything(),
+    );
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});

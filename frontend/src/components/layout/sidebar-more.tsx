@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
 import { usePermissions } from "@/hooks/use-permissions";
-import { NAV_GROUPS, type NavItem } from "@/lib/nav-sections";
+import { NAV_GROUPS, OPERATIONS_GROUPS, type NavItem } from "@/lib/nav-sections";
 import { cn } from "@/lib/utils";
 import type { Permission } from "@/types/permissions";
 
@@ -27,9 +27,11 @@ import type { Permission } from "@/types/permissions";
 export function hiddenDestinations(
   hidden: readonly string[],
   can: (permission: Permission) => boolean,
+  preview = false,
 ): NavItem[] {
   const names = new Set(hidden);
-  return NAV_GROUPS.filter((group) => !group.adminOnly && !group.switcherOnly)
+  return (preview ? OPERATIONS_GROUPS : NAV_GROUPS)
+    .filter((group) => !group.adminOnly && !group.switcherOnly)
     .flatMap((group) => group.items)
     .filter((item) => names.has(item.labelKey) && (!item.permission || can(item.permission)));
 }
@@ -42,15 +44,17 @@ export function hiddenDestinations(
  */
 export function SidebarMore({
   onNavigate,
+  preview = false,
   collapsed = false,
 }: {
   onNavigate?: () => void;
+  preview?: boolean;
   collapsed?: boolean;
 }) {
   const t = useTranslations("nav");
   const { can } = usePermissions();
   const { hiddenNavigation = [] } = useConsolePresentation();
-  const items = hiddenDestinations(hiddenNavigation, can);
+  const items = hiddenDestinations(hiddenNavigation, can, preview);
   if (items.length === 0) return null;
   const label = t("more");
   return (
@@ -76,7 +80,7 @@ export function SidebarMore({
           <DropdownMenuItem key={item.href} asChild>
             <Link href={item.href} onClick={onNavigate}>
               <item.icon className="size-4" aria-hidden />
-              {t(item.labelKey)}
+              {t(item.displayKey ?? item.labelKey)}
             </Link>
           </DropdownMenuItem>
         ))}
