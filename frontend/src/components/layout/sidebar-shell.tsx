@@ -11,10 +11,10 @@ import { ROUTES } from "@/lib/constants";
 import { settingsIsActive } from "@/lib/nav-sections";
 import { Settings, SquarePen } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, type ReactNode } from "react";
+import { useContext, useRef, type ReactNode } from "react";
 
 import { SidebarDesktopOffer, SidebarPromotions } from "./sidebar-promotions";
-import { useSidebarPromotions } from "@/hooks/use-sidebar-promotions";
+import { ConsolePromotionsContext } from "@/components/settings/console-experience-provider";
 import { ConsoleVersion } from "@/components/layout/console-version";
 
 import { NotificationBell } from "@/components/layout/notification-bell";
@@ -45,9 +45,7 @@ export function SidebarShell({
   // says so instead of half an icon peeking out above it.
   const destinations = useRef<HTMLDivElement>(null);
   useScrollFade(destinations, "y");
-  // Read once here for the setup card and the desktop icon: two readers would
-  // be two requests for one decision.
-  const promotions = useSidebarPromotions();
+  const promotions = useContext(ConsolePromotionsContext);
   return (
     <>
       <div className={cn("shrink-0 pt-1", collapsed ? "flex justify-center px-1 pb-2" : "px-3")}>
@@ -80,10 +78,12 @@ export function SidebarShell({
         {/* On a phone the footer already holds the account; a setup card pinned
             above it too left the destinations a few rows, cut off under a
             heading, so in the drawer the card scrolls after them. */}
-        {drawer && <SidebarPromotions promotions={promotions} onNavigate={onNavigate} />}
+        {!preview && drawer && promotions && (
+          <SidebarPromotions promotions={promotions} onNavigate={onNavigate} />
+        )}
       </div>
 
-      {!drawer && (
+      {!preview && !drawer && promotions && (
         <SidebarPromotions promotions={promotions} collapsed={collapsed} onNavigate={onNavigate} />
       )}
       <div
@@ -113,7 +113,7 @@ export function SidebarShell({
         <div className={cn("flex items-center gap-0.5", collapsed && "flex-col")}>
           {!drawer && <NotificationBell variant="icon" />}
           {!preview && <ConsoleNavigationDialog compact sidebar />}
-          <SidebarDesktopOffer promotions={promotions} />
+          {promotions && <SidebarDesktopOffer promotions={promotions} />}
           <ConsoleVersion collapsed={collapsed} />
         </div>
         <SidebarUser compact={collapsed} preview={preview} />

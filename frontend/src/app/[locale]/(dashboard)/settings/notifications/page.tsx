@@ -1,5 +1,7 @@
 "use client";
 
+import { YourSuggestions } from "@/components/assistant/your-suggestions";
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import { ContextHelp } from "@/components/ui/context-help";
 
 import { useState } from "react";
@@ -69,6 +71,8 @@ export default function NotificationsSettingsPage() {
   const tErrors = useTranslations("errors");
 
   const t = useTranslations("pages.settings");
+  const inbox = useTranslations("inbox");
+  const preview = useDesignPreview();
   const { user } = useAuth();
   const { setUser } = useAuthStore();
   const [saving, setSaving] = useState<PreferenceKey | null>(null);
@@ -94,6 +98,11 @@ export default function NotificationsSettingsPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
+      {preview && (
+        <section id="inbox-preferences" aria-label={inbox("preferences")}>
+          <YourSuggestions />
+        </section>
+      )}
       <SectionCard framed title={t("agentActivity")} description={t("emailsAboutRunsNobody")}>
         {OPTIONAL_EMAILS.map((email) => (
           <SettingsRow

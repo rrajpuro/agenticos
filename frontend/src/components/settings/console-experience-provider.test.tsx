@@ -14,6 +14,7 @@ const env = vi.hoisted(() => ({
   refetch: vi.fn(),
   client: { invalidateQueries: vi.fn() },
 }));
+vi.mock("@/hooks/use-sidebar-promotions", () => ({ useSidebarPromotions: () => null }));
 vi.mock("@/hooks/use-console-experience", () => ({ useConsoleExperience: () => env }));
 function Probe() {
   const home = useChatHomeOptions();

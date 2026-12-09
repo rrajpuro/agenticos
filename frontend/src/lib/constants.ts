@@ -23,6 +23,7 @@ export const ROUTES = {
   SETTINGS_SHORTCUTS: "/settings/shortcuts",
   SETTINGS_ACCOUNT: "/settings/account",
   SETTINGS_NOTIFICATIONS: "/settings/notifications",
+  SETTINGS_INBOX_PREFERENCES: "/settings/notifications#inbox-preferences",
   SETTINGS_SLASH_COMMANDS: "/settings/slash-commands",
   SETTINGS_MEMORY: "/settings/memory",
   SETTINGS_SIGN_INS: "/settings/sign-ins",

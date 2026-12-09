@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ConsolePromotionsContext } from "@/components/settings/console-experience-provider";
+import { sidebarPromotions } from "@/test-utils/sidebar-promotions";
 import { useThemeStore } from "@/stores/theme-store";
 import { SidebarShell } from "./sidebar-shell";
 import { version } from "../../../package.json";
@@ -26,10 +28,10 @@ vi.mock("@/components/settings/console-navigation-dialog", () => ({
  * signing out past the bottom of the screen.
  */
 vi.mock("./sidebar-promotions", () => ({
-  SidebarPromotions: () => null,
+  SidebarPromotions: () => <article aria-label="Finish setup" />,
   SidebarDesktopOffer: () => null,
 }));
-vi.mock("@/hooks/use-sidebar-promotions", () => ({ useSidebarPromotions: () => ({}) }));
+
 vi.mock("@/hooks/use-release-update", () => ({
   useReleaseUpdate: () => ({ data: { latest: null } }),
 }));
@@ -66,9 +68,11 @@ function renderShell(
   props: { collapsed?: boolean; onNavigate?: () => void; drawer?: boolean } = {},
 ) {
   return render(
-    <SidebarShell collapsed={props.collapsed} onNavigate={props.onNavigate} drawer={props.drawer}>
-      <nav aria-label="Primary">the destinations</nav>
-    </SidebarShell>,
+    <ConsolePromotionsContext value={sidebarPromotions()}>
+      <SidebarShell collapsed={props.collapsed} onNavigate={props.onNavigate} drawer={props.drawer}>
+        <nav aria-label="Primary">the destinations</nav>
+      </SidebarShell>
+    </ConsolePromotionsContext>,
   );
 }
 
@@ -220,8 +224,10 @@ it.each([
 ])("pins Settings in preview and restores the classic footer (%o)", (layout) => {
   const close = vi.fn();
   const view = renderShell({ ...layout, onNavigate: close });
+  expect(screen.getByRole("article", { name: "Finish setup" })).toBeVisible();
   expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
   act(() => useThemeStore.getState().setDesignPreview(true));
+  expect(screen.queryByRole("article", { name: "Finish setup" })).toBeNull();
   const link = screen.getByRole("link", { name: "Settings" });
   expect(link).toHaveAttribute("href", "/settings");
   expect(view.container.querySelector("[data-sidebar-footer]")).toContainElement(link);

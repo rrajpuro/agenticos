@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
+import { useThemeStore } from "@/stores/theme-store";
 import { InboxPage } from "./inbox-page";
 import type { ToolApproval } from "@/types/runs";
 import type { Suggestion } from "@/lib/suggestions-api";
@@ -160,6 +161,7 @@ function item(id: string, overrides: Partial<Suggestion> = {}): Suggestion {
 }
 
 beforeEach(() => {
+  useThemeStore.setState({ designPreview: false });
   pending.tools = [];
   pending.steps = [];
   pending.count = 0;
@@ -731,4 +733,13 @@ it("opens personal delivery preferences from Inbox without a second history view
   await userEvent.click(screen.getByRole("button", { name: "Inbox preferences" }));
   expect(screen.getByRole("dialog", { name: "Inbox preferences" })).toBeVisible();
   expect(screen.getByRole("region", { name: "Personal suggestion preferences" })).toBeVisible();
+});
+
+it("keeps the empty Inbox and its work filters accessible without setup controls in preview", () => {
+  useThemeStore.setState({ designPreview: true });
+  render(<InboxPage />);
+  expect(screen.getByText("Nothing waits here")).toBeVisible();
+  expect(screen.getByRole("tab", { name: "Routine results" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Set up a routine" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Inbox preferences" })).toBeNull();
 });

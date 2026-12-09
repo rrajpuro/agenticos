@@ -1,14 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
 import {
   ConsolePresentationContext,
+  ConsolePromotionsContext,
   type ConsolePresentationOptions,
 } from "@/components/settings/console-experience-provider";
 import { ApiError, apiClient } from "@/lib/api-client";
 import { Perm, type MyPermissions, type Permission } from "@/types/permissions";
+import { useThemeStore } from "@/stores/theme-store";
+import { sidebarPromotions } from "@/test-utils/sidebar-promotions";
 import { SettingsHub } from "./settings-hub";
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
@@ -21,6 +24,8 @@ vi.mock("@/stores", () => ({
   useAuthStore: (select: (state: typeof identity) => unknown) => select(identity),
   useOrgStore: (select: (state: typeof selection) => unknown) => select(selection),
 }));
+
+beforeEach(() => useThemeStore.setState({ designPreview: false }));
 
 const policy: ConsolePresentationOptions = {
   dashboardDefault: null,
@@ -36,6 +41,7 @@ function mount(
   presentation = policy,
   appAdmin = false,
   orgId: string | null = "workspace-1",
+  promotions = sidebarPromotions(),
 ) {
   selection.activeOrgId = orgId;
   identity.user.is_app_admin = appAdmin;
@@ -56,7 +62,9 @@ function mount(
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <ConsolePresentationContext.Provider value={presentation}>
-        <SettingsHub />
+        <ConsolePromotionsContext value={promotions}>
+          <SettingsHub />
+        </ConsolePromotionsContext>
       </ConsolePresentationContext.Provider>
     </QueryClientProvider>,
   );
@@ -138,4 +146,27 @@ it("omits links that require a workspace when the account has no memberships", a
   expect(screen.getByRole("link", { name: "Profile" })).toBeVisible();
   expect(screen.queryByRole("link", { name: "Members" })).toBeNull();
   expect(screen.queryByRole("link", { name: "AI & services" })).toBeNull();
+});
+
+it("shows eligible setup with its real resume link and dismissal, and indexes personal Inbox preferences in preview", async () => {
+  useThemeStore.setState({ designPreview: true });
+  const promotion = sidebarPromotions([{ kind: "onboarding", scope: "personal", snooze_days: 1 }]);
+  const view = mount([], policy, false, "workspace-1", promotion);
+  expect(await screen.findByRole("link", { name: /Finish setup/ })).toHaveAttribute(
+    "href",
+    "/onboarding",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Remind me tomorrow" }));
+  expect(promotion.dismissOnboarding).toHaveBeenCalledOnce();
+  await userEvent.type(
+    screen.getByRole("textbox", { name: "Search settings" }),
+    "Inbox preferences",
+  );
+  expect(screen.getByRole("link", { name: "Inbox preferences" })).toHaveAttribute(
+    "href",
+    "/settings/notifications#inbox-preferences",
+  );
+  view.unmount();
+  mount([], policy);
+  expect(screen.queryByRole("link", { name: /Finish setup/ })).toBeNull();
 });

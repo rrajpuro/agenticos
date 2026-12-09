@@ -1,5 +1,6 @@
 "use client";
 
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
 import {
   CheckCheck,
@@ -86,6 +87,7 @@ function initialFilter(param: string | null): Filter {
  * read like a mailbox: the filters as tabs above it, a row per item.
  */
 export function InboxPage() {
+  const preview = useDesignPreview();
   const phone = usePhoneLayout();
   const t = useTranslations("inbox");
   const ts = useTranslations("common");
@@ -145,7 +147,9 @@ export function InboxPage() {
           cta={{ label: ts("retry"), onClick: () => void refetch() }}
         />
       ) : open.length === 0 ? (
-        !showsApprovals && !showsQuestions && !showsWorkflowQuestions && <Nothing filter={filter} />
+        !showsApprovals &&
+        !showsQuestions &&
+        !showsWorkflowQuestions && <Nothing filter={filter} preview={preview} />
       ) : (
         <SuggestionRows items={open} expandedDetails />
       )}
@@ -158,27 +162,29 @@ export function InboxPage() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Dialog>
-            <DialogTrigger asChild>
-              {/* The icon alone on a phone, where the label made a settings
+          !preview && (
+            <Dialog>
+              <DialogTrigger asChild>
+                {/* The icon alone on a phone, where the label made a settings
                   link the widest thing on the screen. */}
-              <Button
-                variant="outline"
-                className="max-sm:size-11 max-sm:px-0"
-                title={t("preferences")}
-              >
-                <SlidersHorizontal className="size-4" aria-hidden />
-                <span className="max-sm:sr-only">{t("preferences")}</span>
-              </Button>
-            </DialogTrigger>
-            <DialogContent className={DIALOG_FORM}>
-              <DialogHeader>
-                <DialogTitle>{t("preferences")}</DialogTitle>
-                <DialogDescription>{t("preferencesDescription")}</DialogDescription>
-              </DialogHeader>
-              <YourSuggestions />
-            </DialogContent>
-          </Dialog>
+                <Button
+                  variant="outline"
+                  className="max-sm:size-11 max-sm:px-0"
+                  title={t("preferences")}
+                >
+                  <SlidersHorizontal className="size-4" aria-hidden />
+                  <span className="max-sm:sr-only">{t("preferences")}</span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className={DIALOG_FORM}>
+                <DialogHeader>
+                  <DialogTitle>{t("preferences")}</DialogTitle>
+                  <DialogDescription>{t("preferencesDescription")}</DialogDescription>
+                </DialogHeader>
+                <YourSuggestions />
+              </DialogContent>
+            </Dialog>
+          )
         }
       />
       {/* The filters are views of the page, so they are the page's tabs above
@@ -247,7 +253,7 @@ export function InboxPage() {
 }
 
 /** Nothing waits: where things come from, and for watches where they are set up. */
-function Nothing({ filter }: { filter: Exclude<Filter, "done"> }) {
+function Nothing({ filter, preview }: { filter: Exclude<Filter, "done">; preview: boolean }) {
   const t = useTranslations("inbox");
   const router = useRouter();
   return (
@@ -256,7 +262,7 @@ function Nothing({ filter }: { filter: Exclude<Filter, "done"> }) {
       title={t("empty.title")}
       description={t("empty.description")}
       cta={
-        filter === "all" || filter === "watches"
+        !preview && (filter === "all" || filter === "watches")
           ? {
               label: t("empty.watches"),
               onClick: () => router.push(ROUTES.ROUTINES),

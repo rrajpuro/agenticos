@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useThemeStore } from "@/stores/theme-store";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import NotificationsSettingsPage from "./page";
@@ -61,6 +62,9 @@ vi.mock("@/hooks", () => ({
   }),
 }));
 
+vi.mock("@/components/assistant/your-suggestions", () => ({
+  YourSuggestions: () => <input aria-label="Receive agent suggestions" type="checkbox" />,
+}));
 vi.mock("@/stores", () => ({
   useAuthStore: () => ({ setUser }),
 }));
@@ -386,3 +390,18 @@ it("selects event preferences independently for each supported chat channel", as
 });
 
 vi.mock("@/components/phone/phone-settings", () => ({ PhoneSettings: () => null }));
+
+it("offers the shared Inbox preferences at their Settings anchor in preview", () => {
+  currentUser = makeUser();
+  useThemeStore.setState({ designPreview: true });
+  try {
+    render(<NotificationsSettingsPage />);
+    const region = screen.getByRole("region", { name: "Inbox preferences" });
+    expect(region).toHaveAttribute("id", "inbox-preferences");
+    expect(region).toContainElement(
+      screen.getByRole("checkbox", { name: "Receive agent suggestions" }),
+    );
+  } finally {
+    useThemeStore.setState({ designPreview: false });
+  }
+});

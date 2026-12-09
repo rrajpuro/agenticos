@@ -1,5 +1,6 @@
 "use client";
 
+import { useSidebarPromotions } from "@/hooks/use-sidebar-promotions";
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/query-keys";
@@ -68,8 +69,14 @@ export const ChatCostContext = createContext(true);
 
 export const ChatHomeContext = createContext<ChatHomeOptions>(DEFAULT_CHAT_HOME);
 
+/** Both sidebars and the Settings index share the same eligibility decision and mutations. */
+export const ConsolePromotionsContext = createContext<ReturnType<
+  typeof useSidebarPromotions
+> | null>(null);
+
 /** Authenticated console only: public chat and embedded builders keep their own contracts. */
 export function ConsoleExperienceProvider({ children }: { children: ReactNode }) {
+  const promotions = useSidebarPromotions();
   const { data, error, refetch, organizationId, userId } = useConsoleExperience();
   const client = useQueryClient();
   const lastCatalog = useRef<string | null>(null);
@@ -126,7 +133,7 @@ export function ConsoleExperienceProvider({ children }: { children: ReactNode })
       <OnboardingReminderContext.Provider value={reminders}>
         <ChatCostContext.Provider value={!error && !!data && (data.costs?.effective ?? true)}>
           <ConsolePresentationContext.Provider value={presentation}>
-            {children}
+            <ConsolePromotionsContext value={promotions}>{children}</ConsolePromotionsContext>
           </ConsolePresentationContext.Provider>
         </ChatCostContext.Provider>
       </OnboardingReminderContext.Provider>

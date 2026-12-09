@@ -1,11 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { useContext } from "react";
+import { ChevronRight, Inbox } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { PageTab } from "@/components/dashboard/page-tabs";
-import { useConsolePresentation } from "@/components/settings/console-experience-provider";
+import { SidebarPromotions } from "@/components/layout/sidebar-promotions";
+import { useDesignPreview } from "@/hooks/use-design-preview";
+import { ROUTES } from "@/lib/constants";
+import {
+  ConsolePromotionsContext,
+  useConsolePresentation,
+} from "@/components/settings/console-experience-provider";
 import { ErrorState } from "@/components/states/error-state";
 import { SearchInput } from "@/components/ui/list-controls";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -27,6 +34,9 @@ export function SettingsHub() {
   const nav = useTranslations("nav");
   const common = useTranslations("common");
   const admin = useTranslations("pages.admin");
+  const inbox = useTranslations("inbox");
+  const preview = useDesignPreview();
+  const promotions = useContext(ConsolePromotionsContext);
   const locale = useLocale();
   const [query, setQuery] = useUrlState("q");
   const term = (query ?? "").trim().toLocaleLowerCase(locale);
@@ -66,7 +76,12 @@ export function SettingsHub() {
   }
   sections.push({
     title: t("settings"),
-    items: SETTINGS_TABS.filter((tab) => desktop || !tab.shellOnly),
+    items: [
+      ...SETTINGS_TABS.filter((tab) => desktop || !tab.shellOnly),
+      ...(preview
+        ? [{ labelKey: "inbox", href: ROUTES.SETTINGS_INBOX_PREFERENCES, icon: Inbox }]
+        : []),
+    ],
   });
   const modelTerms = [
     labels("chat.modelPicker.allModels"),
@@ -79,6 +94,8 @@ export function SettingsHub() {
     profile: modelTerms,
     mcpServers: [labels("pages.agents.mcpServers")],
   };
+  const entryLabel = (tab: Pick<PageTab, "labelKey" | "href">) =>
+    tab.href === ROUTES.SETTINGS_INBOX_PREFERENCES ? inbox("preferences") : nav(tab.labelKey);
   const matches = (label: string) => label.toLocaleLowerCase(locale).includes(term);
   const results = sections
     .map((group) => ({
@@ -86,13 +103,14 @@ export function SettingsHub() {
       items: matches(group.title)
         ? group.items
         : group.items.filter(
-            (item) => matches(nav(item.labelKey)) || searchTerms[item.labelKey]?.some(matches),
+            (item) => matches(entryLabel(item)) || searchTerms[item.labelKey]?.some(matches),
           ),
     }))
     .filter((group) => group.items.length > 0);
   const failed = presentation.problem || permissions.error;
   return (
     <div className="space-y-5">
+      {preview && promotions && <SidebarPromotions promotions={promotions} />}
       <SearchInput
         value={query ?? ""}
         onChange={(value) => setQuery(value || null)}
@@ -133,7 +151,7 @@ export function SettingsHub() {
                       {Icon && (
                         <Icon aria-hidden className="text-muted-foreground size-4 shrink-0" />
                       )}
-                      <span>{nav(labelKey)}</span>
+                      <span>{entryLabel({ labelKey, href })}</span>
                       <ChevronRight
                         aria-hidden
                         className="text-muted-foreground/70 ml-auto size-3.5 shrink-0"
