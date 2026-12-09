@@ -632,25 +632,38 @@ describe("navigationCollapsed", () => {
 });
 
 describe("the operations preview", () => {
-  it("switches both ways without losing classic destinations", () => {
-    can.mockReturnValue(true);
-    currentPath.mockReturnValue("/workflows/launch");
-    renderNav();
-    expect(screen.getByRole("link", { name: "agents" })).toHaveAttribute("href", "/agents");
-    act(() => useThemeStore.getState().setDesignPreview(true));
-    expect(screen.queryByRole("link", { name: "agents" })).toBeNull();
-    expect(screen.getByRole("link", { name: "workflows" })).toHaveAttribute(
-      "href",
-      "/workflows/launch",
-    );
-    expect(screen.getByRole("link", { name: "workflows" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "knowledge" })).toHaveAttribute("href", "/rag/search");
-    expect(screen.getByRole("link", { name: "activity" })).toHaveAttribute("href", "/runs");
-    expect(screen.getByRole("link", { name: "backgroundWork" })).toHaveAttribute("href", "/work");
-    act(() => useThemeStore.getState().setDesignPreview(false));
-    expect(screen.getByRole("link", { name: "agents" })).toHaveAttribute("href", "/agents");
-    expect(screen.getByRole("link", { name: "workflows" })).toHaveAttribute("href", "/workflows");
-  });
+  it.each([false, true])(
+    "switches both ways without dropping classic destinations (collapsed %s)",
+    (collapsed) => {
+      can.mockReturnValue(true);
+      currentPath.mockReturnValue("/apps");
+      sidebar.openGroups = ["knowledge"];
+      render(<SidebarNav collapsed={collapsed} />);
+      const classicLinks = {
+        workflows: "/workflows",
+        knowledgeBases: "/rag",
+        documents: "/documents",
+      };
+      for (const [name, href] of Object.entries(classicLinks)) {
+        expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+      }
+      act(() => useThemeStore.getState().setDesignPreview(true));
+      expect(screen.queryByText("workspace")).toBeNull();
+      for (const name of ["agents", "knowledge", "knowledgeBases", "documents", "workflows"]) {
+        expect(screen.queryByRole("link", { name, hidden: true })).toBeNull();
+      }
+      expect(screen.getByRole("link", { name: "artifacts" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(screen.getByRole("link", { name: "activity" })).toHaveAttribute("href", "/runs");
+      expect(screen.getByRole("link", { name: "backgroundWork" })).toHaveAttribute("href", "/work");
+      act(() => useThemeStore.getState().setDesignPreview(false));
+      for (const [name, href] of Object.entries(classicLinks)) {
+        expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+      }
+    },
+  );
 
   it("filters the preview rail and personal More menu by presentation and permissions", async () => {
     useThemeStore.setState({ designPreview: true });
@@ -658,8 +671,15 @@ describe("the operations preview", () => {
     render(
       <ConsolePresentationContext.Provider
         value={{
-          navigation: ["chat", "workflows", "agents"],
-          hiddenNavigation: ["knowledgeBases", "routines", "artifacts"],
+          navigation: ["chat", "workflows", "agents", "activity"],
+          hiddenNavigation: [
+            "inbox",
+            "workflows",
+            "knowledgeBases",
+            "documents",
+            "routines",
+            "artifacts",
+          ],
           dashboardDefault: null,
           pending: false,
           desktopInstallPrompt: false,
@@ -674,11 +694,7 @@ describe("the operations preview", () => {
     expect(screen.queryByRole("link", { name: "workflows" })).toBeNull();
     expect(screen.queryByRole("link", { name: "activity" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "more" }));
-    expect(screen.getByRole("menuitem", { name: "knowledge" })).toHaveAttribute(
-      "href",
-      "/rag/search",
-    );
-    expect(screen.queryByRole("menuitem", { name: "routines" })).toBeNull();
-    expect(screen.queryByRole("menuitem", { name: "artifacts" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "inbox" })).toHaveAttribute("href", "/inbox");
+    expect(screen.getAllByRole("menuitem")).toHaveLength(1);
   });
 });

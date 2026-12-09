@@ -53,7 +53,6 @@ import { useDesignPreview } from "@/hooks/use-design-preview";
 import {
   NAV_GROUPS,
   OPERATIONS_GROUPS,
-  operationIsActive,
   presentedNavigation,
   isActive,
   type NavGroup,
@@ -73,10 +72,8 @@ function NavLink({
 }) {
   const pathname = usePathname();
   const t = useTranslations("nav");
-  const active = item.exact
-    ? stripLocale(pathname) === item.href
-    : operationIsActive(pathname, item.href);
-  const label = t(item.displayKey ?? item.labelKey);
+  const active = item.exact ? stripLocale(pathname) === item.href : isActive(pathname, item.href);
+  const label = t(item.labelKey);
 
   return (
     <Link

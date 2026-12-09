@@ -8,7 +8,6 @@ import {
   OPERATIONS_GROUPS,
   presentedNavigation,
   settingsIsActive,
-  operationIsActive,
 } from "./nav-sections";
 
 it("keeps the API navigation vocabulary aligned with the actual registry", () => {
@@ -44,9 +43,23 @@ it("keeps the same policy and permission on operational and configuration destin
     expect(entry.permission).toBe(original?.permission);
   }
   expect(CONFIGURATION_GROUPS.flatMap((group) => group.items.map((item) => item.href))).toEqual(
-    expect.arrayContaining(["/agents", "/rag", "/workflows", "/mcp-servers", "/admin"]),
+    expect.arrayContaining([
+      "/agents",
+      "/documents",
+      "/rag",
+      "/workflows",
+      "/mcp-servers",
+      "/admin",
+    ]),
   );
   for (const page of [
+    "/documents",
+    "/documents/folder",
+    "/rag/search",
+    "/workflows/launch",
+    "/pl/workflows/wf/runs",
+    "/workflows/wf/runs/r1",
+    "/workflows/runs",
     "/en/skills/s1",
     "/pl/settings/profile",
     "/workflows/wf",
@@ -56,16 +69,16 @@ it("keeps the same policy and permission on operational and configuration destin
   ]) {
     expect(settingsIsActive(page), page).toBe(true);
   }
-  for (const page of [
-    "/chat",
-    "/rag/search",
-    "/workflows/launch",
-    "/pl/workflows/wf/runs",
-    "/workflows/wf/runs/r1",
-    "/workflows/runs",
-    "/projects/123",
-  ]) {
+  for (const page of ["/chat", "/apps", "/projects/123"]) {
     expect(settingsIsActive(page), page).toBe(false);
   }
-  expect(operationIsActive("/pl/workflows/wf/runs/r1", "/workflows/launch")).toBe(true);
+  expect(OPERATIONS_GROUPS.flatMap((group) => group.items.map((item) => item.href))).toEqual([
+    "/dashboard",
+    "/chat",
+    "/inbox",
+    "/runs",
+    "/work",
+    "/apps",
+    "/projects",
+  ]);
 });

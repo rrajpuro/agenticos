@@ -87,8 +87,7 @@ describe("the palette's destinations", () => {
   });
 
   it.each([
-    ["workflows", "/workflows/launch"],
-    ["knowledge", "/rag/search"],
+    ["artifacts", "/apps"],
     ["settings", "/settings"],
   ])("opens %s from the operations palette", async (label, path) => {
     useThemeStore.setState({ designPreview: true });
@@ -103,6 +102,10 @@ describe("the palette's destinations", () => {
       "profile",
       "users",
       "apiDocs",
+      "workflows",
+      "knowledge",
+      "knowledgeBases",
+      "documents",
       "Getting Started",
       "E2E Handbook",
     ])

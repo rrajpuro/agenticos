@@ -47,8 +47,6 @@ export type NavItem = {
   labelKey: string;
   href: string;
   icon: LucideIcon;
-  /** Alternative wording for the operational link; labelKey remains the policy identifier. */
-  displayKey?: string;
   /** Hidden unless the caller holds this. Omitted means always shown. */
   permission?: Permission;
   /** A `data-tour` anchor the onboarding coach points at — only where a flow returns here. */
@@ -271,61 +269,27 @@ export const NAV_GROUPS: NavGroup[] = [
 const destinations = new Map(
   NAV_GROUPS.flatMap((group) => group.items.map((item) => [item.labelKey, item] as const)),
 );
-function operation(
-  key: string,
-  overrides: Partial<Pick<NavItem, "href" | "displayKey">> = {},
-): NavItem {
-  return { ...destinations.get(key)!, ...overrides };
-}
-
 export const OPERATIONS_GROUPS: NavGroup[] = [
   {
     labelKey: null,
     domain: "use",
-    items: [
-      operation("dashboard"),
-      operation("chat"),
-      operation("inbox"),
-      operation("activity"),
-      operation("backgroundWork"),
-    ],
+    items: ["dashboard", "chat", "inbox", "activity", "backgroundWork", "artifacts"].map((key) =>
+      destinations.get(key)!,
+    ),
   },
-  {
-    labelKey: "workspace",
-    domain: "use",
-    items: [
-      operation("workflows", { href: ROUTES.WORKFLOW_LAUNCH }),
-      operation("artifacts"),
-      operation("knowledgeBases", { href: ROUTES.KNOWLEDGE_SEARCH, displayKey: "knowledge" }),
-      operation("documents"),
-    ],
-  },
-  { labelKey: "projects", domain: "use", items: [operation("allProjects")] },
+  { labelKey: "projects", domain: "use", items: [destinations.get("allProjects")!] },
 ];
 
-// A mixed-use destination has different URLs for using and configuring it.
-const operationPaths = new Set(
-  OPERATIONS_GROUPS.flatMap((group) => group.items.map((item) => item.href)),
-);
+const operationItems = new Set(OPERATIONS_GROUPS.flatMap((group) => group.items));
 export const CONFIGURATION_GROUPS: NavGroup[] = NAV_GROUPS.map((group) => ({
   ...group,
-  items: group.items.filter((item) => !operationPaths.has(item.href)),
+  items: group.items.filter((item) => !operationItems.has(item)),
 })).filter((group) => group.items.length > 0);
 
-export function operationIsActive(pathname: string, href: string): boolean {
-  if (
-    href === ROUTES.WORKFLOW_LAUNCH &&
-    /^\/workflows\/(?:runs|[^/]+\/runs)(?:\/|$)/.test(stripLocale(pathname))
-  )
-    return true;
-  return isActive(pathname, href);
-}
-
 export function settingsIsActive(pathname: string): boolean {
-  if (isActive(pathname, ROUTES.SETTINGS)) return true;
-  if ([...operationPaths].some((href) => operationIsActive(pathname, href))) return false;
-  return CONFIGURATION_GROUPS.some((group) =>
-    group.items.some((item) => isActive(pathname, item.href)),
+  return (
+    isActive(pathname, ROUTES.SETTINGS) ||
+    CONFIGURATION_GROUPS.some((group) => group.items.some((item) => isActive(pathname, item.href)))
   );
 }
 

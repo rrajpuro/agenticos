@@ -80,7 +80,7 @@ export function SidebarMore({
           <DropdownMenuItem key={item.href} asChild>
             <Link href={item.href} onClick={onNavigate}>
               <item.icon className="size-4" aria-hidden />
-              {t(item.displayKey ?? item.labelKey)}
+              {t(item.labelKey)}
             </Link>
           </DropdownMenuItem>
         ))}

@@ -293,7 +293,7 @@ export function CommandPalette() {
                 <PaletteItem
                   key={item.href}
                   icon={item.icon}
-                  label={t(item.displayKey ?? item.labelKey)}
+                  label={t(item.labelKey)}
                   onSelect={() => go(item.href)}
                 />
               ))}
