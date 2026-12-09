@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import RAGPage from "./page";
+import KnowledgeSearchPage from "./search/page";
 import { apiClient } from "@/lib/api-client";
 import { searchDocuments, type RAGSearchResponse } from "@/lib/rag-api";
 import { DEFAULT_INGESTION_CONFIG } from "@/lib/ingestion-config";
@@ -28,7 +29,7 @@ vi.mock("next-intl", async () => ({
 
 const perms = new Set<string>();
 vi.mock("@/hooks/use-permissions", () => ({
-  usePermissions: () => ({ can: (p: string) => perms.has(p) }),
+  usePermissions: () => ({ can: (p: string) => perms.has(p), isLoaded: true }),
 }));
 
 const ORG_ID = "org-1";
@@ -471,4 +472,52 @@ it("keeps the tab row free of a count the grid already shows", async () => {
   render(<RAGPage />, { wrapper });
   await screen.findByText("Handbook");
   expect(screen.queryByText("pages.kb.storedCount")).toBeNull();
+});
+
+describe("the daily knowledge search", () => {
+  it("opens a search result with its source, without offering collection management to an editor", async () => {
+    perms.add("collections:edit");
+    mockApi([kb("kb-1", "Handbook", "handbook")]);
+    vi.mocked(searchDocuments).mockResolvedValue({
+      results: [
+        {
+          content: "Employees can expense travel.",
+          metadata: { collection: "handbook", filename: "travel.md" },
+          score: 0.98,
+          parent_doc_id: "doc-1",
+          page: null,
+        },
+      ],
+    });
+    const user = userEvent.setup();
+    render(<KnowledgeSearchPage />, { wrapper });
+    const search = await screen.findByRole("button", { name: "rag.search.button" });
+    await user.type(screen.getByRole("textbox", { name: "rag.search.queryLabel" }), "expenses");
+    await user.click(search);
+    expect(await screen.findByText("Employees can expense travel.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "travel.md" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Handbook" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "pages.kb.newKnowledgeBase" })).toBeNull();
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(searchDocuments).toHaveBeenCalledWith(
+      { query: "expenses", collection_names: ["handbook"], limit: 10 },
+      expect.any(AbortSignal),
+    );
+  });
+
+  it("shows an accurate empty state for an owner with no shared bases", async () => {
+    perms.add("collections:edit");
+    mockApi([]);
+    render(<KnowledgeSearchPage />, { wrapper });
+    expect(await screen.findByText("operations.noKnowledge")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "pages.kb.newKnowledgeBase" })).toBeNull();
+  });
+
+  it("does not fetch the base list or offer search without collections:view", () => {
+    perms.clear();
+    render(<KnowledgeSearchPage />, { wrapper });
+    expect(screen.getByText("operations.noAccess")).toBeVisible();
+    expect(apiClient.get).not.toHaveBeenCalledWith("/kb");
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
 });

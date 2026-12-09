@@ -36,6 +36,7 @@ interface SearchTabProps {
   kbs: KnowledgeBase[];
   onCreate?: () => void;
   loading?: boolean;
+  showCollectionLinks?: boolean;
 }
 
 /**
@@ -46,7 +47,12 @@ interface SearchTabProps {
  * base it came from, its source document, page and score - enough for a human
  * to judge the chunk without opening anything.
  */
-export function SearchTab({ kbs, onCreate, loading = false }: SearchTabProps) {
+export function SearchTab({
+  kbs,
+  onCreate,
+  loading = false,
+  showCollectionLinks = true,
+}: SearchTabProps) {
   const t = useTranslations("rag.search");
   const tKb = useTranslations("pages.kb");
   const orgId = useOrgStore((state) => state.activeOrgId) ?? "";
@@ -290,15 +296,21 @@ export function SearchTab({ kbs, onCreate, loading = false }: SearchTabProps) {
                       {t("page", { page: String(result.page) })}
                     </Badge>
                   )}
-                  {source && (
-                    <Link
-                      href={ROUTES.RAG_DETAIL(source.id)}
-                      className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs font-medium"
-                    >
-                      <Database className="h-3 w-3" />
-                      {source.name}
-                    </Link>
-                  )}
+                  {source &&
+                    (showCollectionLinks ? (
+                      <Link
+                        href={ROUTES.RAG_DETAIL(source.id)}
+                        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs font-medium"
+                      >
+                        <Database className="h-3 w-3" />
+                        {source.name}
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-medium">
+                        <Database className="h-3 w-3" aria-hidden />
+                        {source.name}
+                      </span>
+                    ))}
                   <Badge variant="secondary" className="ml-auto font-mono text-xs">
                     {result.score.toFixed(3)}
                   </Badge>
