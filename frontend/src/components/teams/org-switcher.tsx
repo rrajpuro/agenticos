@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Building2, Check, Plus } from "lucide-react";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { EntityAvatar } from "@/components/ui/entity-avatar";
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import { useOrganizations } from "@/hooks";
 import { usePathname, useRouter } from "@/lib/locale-navigation";
 import { useTranslations } from "next-intl";
@@ -19,6 +20,7 @@ import { useTranslations } from "next-intl";
 export function OrganizationMenuItems({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("teams");
   const { orgs, activeOrg, fetchOrgs, switchOrg } = useOrganizations();
+  const preview = useDesignPreview();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -82,18 +84,22 @@ export function OrganizationMenuItems({ onNavigate }: { onNavigate?: () => void 
           </DropdownMenuItem>
         ))}
       </div>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={() => navigate("/orgs")} className="min-h-10 gap-2.5 px-2.5">
-        <Building2 className="h-4 w-4" aria-hidden />
-        {t("manageOrganizations")}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onSelect={() => navigate("/orgs?create=1")}
-        className="min-h-10 gap-2.5 px-2.5"
-      >
-        <Plus className="h-4 w-4" aria-hidden />
-        {t("newOrganization")}
-      </DropdownMenuItem>
+      {(!preview || orgs.length === 0) && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => navigate("/orgs")} className="min-h-10 gap-2.5 px-2.5">
+            <Building2 className="h-4 w-4" aria-hidden />
+            {t("manageOrganizations")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => navigate("/orgs?create=1")}
+            className="min-h-10 gap-2.5 px-2.5"
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            {t("newOrganization")}
+          </DropdownMenuItem>
+        </>
+      )}
     </>
   );
 }

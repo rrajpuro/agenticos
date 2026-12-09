@@ -125,10 +125,8 @@ export function SidebarUser({
         <AppearanceMenu />
         <LanguageMenu />
         <DropdownMenuSeparator />
-        {/* One entry, not two. `/profile` redirects to `/settings/profile` and
-            `/settings` opens on the same tab, so the menu offered a choice
-            between two labels for one destination - which reads as two places
-            until you click both. */}
+        {/* Classic keeps its direct personal profile shortcut. The preview footer
+            opens Settings, which also contains profile and administration. */}
         {!preview && (
           <DropdownMenuItem asChild>
             <Link href={ROUTES.SETTINGS_PROFILE}>

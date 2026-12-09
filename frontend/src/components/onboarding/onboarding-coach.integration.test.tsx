@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useThemeStore } from "@/stores/theme-store";
 import { OnboardingCoach } from "./onboarding-coach";
 import { onlyHiddenMatches, waitForElement } from "./spotlight";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -625,4 +626,15 @@ describe("OnboardingCoach", () => {
     await userEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(answer).toHaveBeenCalledWith("flow-chat-needs-agent", "skip");
   });
+});
+
+it("takes the returning preview coach to the Agents link in Settings", async () => {
+  useThemeStore.setState({ designPreview: true });
+  try {
+    flow.state = makeState({ step: step({ page: undefined, target: "nav-agents" }) });
+    render(<OnboardingCoach />);
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/settings"));
+  } finally {
+    useThemeStore.setState({ designPreview: false });
+  }
 });

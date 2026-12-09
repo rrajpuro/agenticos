@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useThemeStore } from "@/stores/theme-store";
 import { useOrgStore } from "@/stores";
 
 /**
@@ -31,6 +32,7 @@ const organizations = [
   { id: ACME, name: "Acme", is_personal: false, avatar_url: null, avatar_color: null },
   { id: GLOBEX, name: "Globex", is_personal: false, avatar_url: null, avatar_color: null },
 ] as const;
+let memberships: readonly (typeof organizations)[number][] = organizations;
 let activeOrg: (typeof organizations)[number] | null = organizations[0];
 
 vi.mock("@/lib/locale-navigation", () => ({
@@ -40,7 +42,7 @@ vi.mock("@/lib/locale-navigation", () => ({
 
 vi.mock("@/hooks", () => ({
   useOrganizations: () => ({
-    orgs: organizations,
+    orgs: memberships,
     activeOrg,
     fetchOrgs,
     switchOrg,
@@ -73,6 +75,8 @@ beforeEach(() => {
   switchOrg.mockClear();
   fetchOrgs.mockClear();
   activeOrg = organizations[0];
+  memberships = organizations;
+  useThemeStore.setState({ designPreview: false });
   pathname = "/agents";
   useOrgStore.setState({ activeOrgId: ACME, refusedOrgIds: [] });
 });
@@ -196,4 +200,22 @@ describe("OrganizationMenuItems", () => {
     expect(switchOrg).not.toHaveBeenCalled();
     expect(onNavigate).toHaveBeenCalledOnce();
   });
+});
+
+it("shows only membership choices in preview and restores the classic actions", () => {
+  mount();
+  expect(screen.getByText("Manage organizations")).toBeVisible();
+  act(() => useThemeStore.setState({ designPreview: true }));
+  expect(screen.getByText("Globex")).toBeVisible();
+  expect(screen.queryByText("Manage organizations")).toBeNull();
+  expect(screen.queryByText("New organization")).toBeNull();
+  act(() => useThemeStore.setState({ designPreview: false }));
+  expect(screen.getByText("New organization")).toBeVisible();
+});
+it("lets a reader with no memberships create a workspace in preview", () => {
+  activeOrg = null;
+  memberships = [];
+  useThemeStore.setState({ designPreview: true });
+  mount();
+  expect(screen.getByText("New organization")).toBeVisible();
 });

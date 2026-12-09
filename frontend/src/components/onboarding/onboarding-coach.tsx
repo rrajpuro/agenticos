@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 
@@ -181,6 +182,7 @@ function centerDot(): Box {
  */
 export function OnboardingCoach() {
   const t = useTranslations("onboarding");
+  const preview = useDesignPreview();
   const router = useRouter();
   const pathname = usePathname();
   const {
@@ -350,6 +352,17 @@ export function OnboardingCoach() {
         router.push(`${ROUTES.AGENTS}/${flowAgentId}`);
         return; // this effect re-runs once the navigation lands
       }
+      // After adding knowledge or a skill, the coach highlights the Agents link
+      // to return to the builder. In the preview that link lives in Settings.
+      if (
+        preview &&
+        step.target === "nav-agents" &&
+        here !== ROUTES.SETTINGS &&
+        here !== ROUTES.AGENTS
+      ) {
+        router.push(ROUTES.SETTINGS);
+        return;
+      }
       if (step.page?.startsWith("/") && here !== step.page) {
         router.push(step.page);
         return; // this effect re-runs once the navigation lands
@@ -449,7 +462,7 @@ export function OnboardingCoach() {
     })();
 
     return () => controller.abort();
-  }, [isActive, step, stepId, pathname, router, flowAgentId]);
+  }, [isActive, step, stepId, pathname, router, flowAgentId, preview]);
 
   // Track the control this step keeps click-blocked (`blockSubmit`), so the guard
   // over it follows the dialog as it reflows. Its own box, not the target's: the
