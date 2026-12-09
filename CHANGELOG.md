@@ -21,7 +21,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
-- Turn on **Preview the new design** under **Appearance** in the account menu for a sidebar organized around daily work. Review approvals, follow runs, launch published workflows and search knowledge from the sidebar. Open **Settings** to find builders, integrations and administrative controls. Turn the switch off to restore the classic sidebar and chat layout. The choice is saved in this browser.
+- Turn on **Preview the new design** under **Appearance** in the account menu for a sidebar organized around daily work. Review approvals, follow runs and open apps from the sidebar. Open **Settings** to run published workflows, search knowledge, open documents or find builders and administrative controls. Turn the switch off to restore the classic sidebar and chat layout. The choice is saved in this browser.
 
 ### Changed
 

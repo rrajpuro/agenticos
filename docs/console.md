@@ -1215,9 +1215,9 @@ count clean completions only.
 
 ## What each area is for
 
-With **Preview the new design** on, use **Inbox** for approvals and questions, **Activity** for run history and **Background work** for tasks in progress. Open **Workflows** to run a published workflow, **Apps** to use an app and **Knowledge** to search your sources. **Overview**, **Chat**, **Documents** and **Projects** are also available. Personal navigation choices can move daily destinations under **More**.
+With **Preview the new design** on, use **Inbox** for approvals and questions, **Activity** for run history and **Background work** for tasks in progress. You can also open **Overview**, **Chat**, **Apps** and **Projects**. Personal navigation choices can move daily destinations under **More**.
 
-Open **Settings** at the foot of the sidebar or from the phone menu. Search for a destination by name, or open **Agent & workflow setup** to edit an agent or workflow, **Knowledge & data** to manage collections, or **Connections** to configure integrations. The index includes your personal settings and the organization and deployment settings available to you.
+Open **Settings** at the foot of the sidebar or from the phone menu. Under **Agent & workflow setup**, open **Run workflows** to launch a published workflow, or **Published workflows** to browse if you have view access only. **Workflows** opens the workflow builder list. Under **Knowledge & data**, **Search knowledge** searches your sources and **Documents** opens your files. You can search the Settings index by name. The index includes your personal settings and the organization and deployment settings available to you.
 
 In the classic sidebar, **Overview** (Dashboard), **Chat** and **Inbox** appear first. **Build & manage**
 keeps Agents, Workflows, Routines, [Event sources](triggers.md#reusable-event-sources)

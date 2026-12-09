@@ -1,5 +1,5 @@
 ---
-source_sha: "a26653aa70e9"
+source_sha: "7904b7474469"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -1239,9 +1239,9 @@ ukończenia.
 
 ## Do czego służy każdy obszar { #what-each-area-is-for }
 
-Po włączeniu podglądu **Inbox** zawiera prośby o zatwierdzenie i pytania, **Aktywność** pokazuje historię uruchomień, a **Praca w tle** prowadzi do trwających zadań. W sekcji **Workflow** uruchomisz opublikowany przepływ, w sekcji **Aplikacje** otworzysz aplikację, a w sekcji **Wiedza** znajdziesz informacje w swoich źródłach. Dostępne są też **Przegląd**, **Czat**, **Dokumenty** i **Projekty**. Osobisty wybór nawigacji może przenieść część pozycji do menu **Więcej**.
+Po włączeniu podglądu **Inbox** zawiera prośby o zatwierdzenie i pytania, **Aktywność** pokazuje historię uruchomień, a **Praca w tle** prowadzi do trwających zadań. Możesz też otworzyć **Przegląd**, **Czat**, **Aplikacje** i **Projekty**. Osobisty wybór nawigacji może przenieść część pozycji do menu **Więcej**.
 
-Otwórz **Ustawienia** u dołu paska bocznego lub w menu na telefonie. Wyszukaj pozycję po nazwie lub otwórz **Konfiguracja agentów i przepływów pracy**, aby edytować agenta lub przepływ. Sekcja **Wiedza i dane** służy do zarządzania kolekcjami, a **Połączenia** do konfigurowania integracji. Spis zawiera też ustawienia osobiste i dostępne dla Ciebie ustawienia organizacji oraz wdrożenia.
+Otwórz **Ustawienia** u dołu paska bocznego lub w menu na telefonie. W sekcji **Konfiguracja agentów i przepływów pracy** możesz uruchomić opublikowany przepływ pracy. Jeśli masz tylko uprawnienia do odczytu, wybierz **Opublikowane przepływy pracy**, aby je przeglądać. Pozycja **Workflow** otwiera listę przepływów do edycji. W sekcji **Wiedza i dane** wybierz **Przeszukaj wiedzę**, aby wyszukać informacje w źródłach, lub **Dokumenty**, aby otworzyć pliki. Możesz też wyszukać pozycję ustawień po nazwie. Spis zawiera też ustawienia osobiste i dostępne dla Ciebie ustawienia organizacji oraz wdrożenia.
 
 Na początku klasycznego paska bocznego są **Overview** (Dashboard), **Chat** i **Inbox**.
 **Build & manage** domyślnie pokazuje Agents, Workflows, Routines,

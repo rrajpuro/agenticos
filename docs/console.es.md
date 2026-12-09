@@ -1,5 +1,5 @@
 ---
-source_sha: "a26653aa70e9"
+source_sha: "7904b7474469"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -1289,9 +1289,9 @@ cuentan solo los completados limpios.
 
 ## Para qué sirve cada área { #what-each-area-is-for }
 
-Con la vista previa activada, **Inbox** reúne las aprobaciones y preguntas, **Activity** muestra el historial de ejecuciones y **Background work** muestra las tareas en curso. Abre **Workflows** para ejecutar un flujo publicado, **Apps** para usar una aplicación y **Knowledge** para buscar en tus fuentes. También puedes acceder a **Overview**, **Chat**, **Documents** y **Projects**. Tus preferencias de navegación pueden mover algunos destinos a **More**.
+Con la vista previa activada, **Inbox** reúne las aprobaciones y preguntas, **Activity** muestra el historial de ejecuciones y **Background work** muestra las tareas en curso. También puedes abrir **Overview**, **Chat**, **Apps** y **Projects**. Tus preferencias de navegación pueden mover algunos destinos a **More**.
 
-Abre **Settings** al pie de la barra lateral o desde el menú del teléfono. Busca un destino por su nombre o abre **Agent & workflow setup** para editar un agente o flujo, **Knowledge & data** para administrar colecciones o **Connections** para configurar integraciones. El índice incluye tus ajustes personales y los ajustes de la organización y del despliegue a los que tienes acceso.
+Abre **Settings** al pie de la barra lateral o desde el menú del teléfono. En **Agent & workflow setup**, elige **Run workflows** para ejecutar un flujo publicado o **Published workflows** para consultar los flujos si solo tienes acceso de lectura. **Workflows** abre la lista de flujos para editar. En **Knowledge & data**, **Search knowledge** permite buscar en tus fuentes y **Documents** abre tus archivos. También puedes buscar un destino por su nombre en los ajustes. El índice incluye tus ajustes personales y los ajustes de la organización y del despliegue a los que tienes acceso.
 
 En la barra lateral clásica aparecen primero **Overview** (Dashboard), **Chat** e **Inbox**.
 **Build & manage** muestra por defecto Agents, Workflows, Routines,
