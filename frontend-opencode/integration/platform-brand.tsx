@@ -17,7 +17,7 @@ export function PlatformWordmark(props: { class?: string }) {
   return (
     <div
       data-component="platform-wordmark"
-      class={`flex min-w-0 max-w-full items-center justify-center gap-[0.35em] font-semibold leading-tight tracking-[-0.04em] ${props.class ?? ""}`}
+      class={`flex min-w-0 max-w-full items-center justify-center gap-[0.35em] font-semibold tracking-[-0.04em] ${props.class ?? ""}`}
     >
       <img
         src={branding().logoUrl}
@@ -26,8 +26,8 @@ export function PlatformWordmark(props: { class?: string }) {
       />
       <span
         dir="auto"
-        class="line-clamp-2 min-w-0 break-words"
-        title={branding().appName}
+        class="min-w-0"
+        style={{ "line-height": "1.15", "overflow-wrap": "anywhere" }}
       >
         {branding().appName}
       </span>
