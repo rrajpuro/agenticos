@@ -1,5 +1,7 @@
 {
   "operations": {
+    "runWorkflows": "İş akışlarını çalıştır",
+    "documentsShort": "Belgeler",
     "workflows": "Yayımlanmış iş akışları",
     "workflowHelp": "Çalıştırmak veya geçmişini incelemek için bir iş akışı seçin.",
     "noWorkflows": "Yayımlanmış iş akışı bulunmuyor.",

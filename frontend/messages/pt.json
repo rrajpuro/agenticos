@@ -1,5 +1,7 @@
 {
   "operations": {
+    "runWorkflows": "Executar fluxos de trabalho",
+    "documentsShort": "Docs",
     "workflows": "Fluxos de trabalho publicados",
     "workflowHelp": "Selecione um fluxo de trabalho para iniciar uma execução ou consultar o histórico.",
     "noWorkflows": "Nenhum fluxo de trabalho publicado está disponível.",

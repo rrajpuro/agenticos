@@ -170,3 +170,60 @@ it("shows eligible setup with its real resume link and dismissal, and indexes pe
   mount([], policy);
   expect(screen.queryByRole("link", { name: /Finish setup/ })).toBeNull();
 });
+
+it("indexes the preview's operational links next to their configuration pages", async () => {
+  useThemeStore.setState({ designPreview: true });
+  mount([Perm.workflowsView, Perm.workflowsRun, Perm.collectionsView]);
+  expect(await screen.findByRole("link", { name: "Run workflows" })).toHaveAttribute(
+    "href",
+    "/workflows/launch",
+  );
+  expect(screen.getByRole("link", { name: "Workflows" })).toHaveAttribute("href", "/workflows");
+  expect(screen.getByRole("link", { name: "Search knowledge" })).toHaveAttribute(
+    "href",
+    "/rag/search",
+  );
+  expect(screen.getByRole("link", { name: "Knowledge bases" })).toHaveAttribute("href", "/rag");
+  expect(screen.getAllByRole("link", { name: "Documents" })).toHaveLength(1);
+  const search = screen.getByRole("textbox", { name: "Search settings" });
+  await userEvent.type(search, "docs");
+  expect(screen.getByRole("link", { name: "Documents" })).toHaveAttribute("href", "/documents");
+  expect(screen.queryByRole("link", { name: "Search knowledge" })).toBeNull();
+});
+
+it("preserves role access and organization presentation on read-only and hidden task links", async () => {
+  useThemeStore.setState({ designPreview: true });
+  const offered = { ...policy, navigation: ["workflows", "knowledgeBases"] };
+  const first = mount([Perm.workflowsView], offered);
+  expect(await screen.findByRole("link", { name: "Published workflows" })).toHaveAttribute(
+    "href",
+    "/workflows/launch",
+  );
+  expect(screen.queryByRole("link", { name: "Run workflows" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Search knowledge" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Documents" })).toBeNull();
+  first.unmount();
+  mount([Perm.workflowsRun, Perm.collectionsView], {
+    ...policy,
+    navigation: ["workflows"],
+    hiddenNavigation: ["documents"],
+  });
+  expect(await screen.findByRole("link", { name: "Documents" })).toHaveAttribute(
+    "href",
+    "/documents",
+  );
+  expect(screen.queryByRole("link", { name: "Run workflows" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Search knowledge" })).toBeNull();
+});
+
+it("keeps the Classic Settings index focused on its existing destinations", async () => {
+  mount([Perm.workflowsRun, Perm.workflowsView, Perm.collectionsView]);
+  expect(await screen.findByRole("link", { name: "Workflows" })).toHaveAttribute(
+    "href",
+    "/workflows",
+  );
+  expect(screen.getByRole("link", { name: "Knowledge bases" })).toHaveAttribute("href", "/rag");
+  expect(screen.queryByRole("link", { name: "Run workflows" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Search knowledge" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Documents" })).toBeNull();
+});

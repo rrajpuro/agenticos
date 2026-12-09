@@ -1,5 +1,7 @@
 {
   "operations": {
+    "runWorkflows": "Chạy quy trình làm việc",
+    "documentsShort": "Tài liệu",
     "workflows": "Quy trình đã xuất bản",
     "workflowHelp": "Chọn một quy trình để chạy hoặc xem lịch sử chạy.",
     "noWorkflows": "Không có quy trình đã xuất bản nào.",

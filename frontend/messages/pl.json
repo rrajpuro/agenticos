@@ -1,5 +1,7 @@
 {
   "operations": {
+    "runWorkflows": "Uruchom przepływy pracy",
+    "documentsShort": "Dokumenty",
     "workflows": "Opublikowane przepływy pracy",
     "workflowHelp": "Wybierz przepływ pracy, aby go uruchomić lub przejrzeć jego historię.",
     "noWorkflows": "Brak dostępnych opublikowanych przepływów pracy.",

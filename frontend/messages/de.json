@@ -1,5 +1,7 @@
 {
   "operations": {
+    "runWorkflows": "Workflows ausführen",
+    "documentsShort": "Doks",
     "workflows": "Veröffentlichte Workflows",
     "workflowHelp": "Wähle einen Workflow, um ihn zu starten oder seinen Verlauf anzusehen.",
     "noWorkflows": "Keine veröffentlichten Workflows verfügbar.",

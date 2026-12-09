@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useContext } from "react";
-import { ChevronRight, Inbox } from "lucide-react";
+import { ChevronRight, Inbox, Play, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { PageTab } from "@/components/dashboard/page-tabs";
@@ -24,9 +24,16 @@ import { isDesktopShell } from "@/lib/desktop/shell";
 import { CONFIGURATION_GROUPS, presentedNavigation } from "@/lib/nav-sections";
 import { useAuthStore } from "@/stores";
 import { useTenantId } from "@/hooks/use-organizations";
+import { Perm } from "@/types/permissions";
 
 import { ADMIN_TABS } from "../admin/admin-tabs";
 import { SETTINGS_TABS } from "./settings-tabs";
+
+// The task page is offered whenever its corresponding catalog is available.
+const TASK_LINKS: Record<string, Pick<PageTab, "href" | "icon">> = {
+  [ROUTES.WORKFLOWS]: { href: ROUTES.WORKFLOW_LAUNCH, icon: Play },
+  [ROUTES.RAG]: { href: ROUTES.KNOWLEDGE_SEARCH, icon: Search },
+};
 
 export function SettingsHub() {
   const labels = useTranslations();
@@ -35,6 +42,7 @@ export function SettingsHub() {
   const common = useTranslations("common");
   const admin = useTranslations("pages.admin");
   const inbox = useTranslations("inbox");
+  const operations = useTranslations("operations");
   const preview = useDesignPreview();
   const promotions = useContext(ConsolePromotionsContext);
   const locale = useLocale();
@@ -59,9 +67,16 @@ export function SettingsHub() {
         sections.push({ title: admin("workspaceAdministration"), items: ADMIN_TABS });
       continue;
     }
-    const items: PageTab[] = group.items.filter(
-      (item) => !item.permission || permissions.can(item.permission),
-    );
+    const items: PageTab[] = group.items
+      .filter(
+        (item) =>
+          (preview || item.href !== ROUTES.DOCUMENTS) &&
+          (!item.permission || permissions.can(item.permission)),
+      )
+      .flatMap<PageTab>((item) => {
+        const task = preview && TASK_LINKS[item.href];
+        return task ? [item, { ...task, labelKey: item.labelKey }] : [item];
+      });
     if (group.switcherOnly && orgId) {
       // The standalone groups page already indexes the same workspace departments.
       items.unshift(...organization.tabs.filter((tab) => tab.labelKey !== "groups"));
@@ -94,8 +109,19 @@ export function SettingsHub() {
     profile: modelTerms,
     mcpServers: [labels("pages.agents.mcpServers")],
   };
+  const taskLabels: Record<string, string> = {
+    [ROUTES.SETTINGS_INBOX_PREFERENCES]: inbox("preferences"),
+    [ROUTES.KNOWLEDGE_SEARCH]: operations("searchKnowledge"),
+    [ROUTES.WORKFLOW_LAUNCH]: permissions.can(Perm.workflowsRun)
+      ? operations("runWorkflows")
+      : operations("workflows"),
+  };
+  const taskAliases: Record<string, string> = {
+    [ROUTES.DOCUMENTS]: operations("documentsShort"),
+    [ROUTES.WORKFLOW_LAUNCH]: operations("workflows"),
+  };
   const entryLabel = (tab: Pick<PageTab, "labelKey" | "href">) =>
-    tab.href === ROUTES.SETTINGS_INBOX_PREFERENCES ? inbox("preferences") : nav(tab.labelKey);
+    taskLabels[tab.href] ?? nav(tab.labelKey);
   const matches = (label: string) => label.toLocaleLowerCase(locale).includes(term);
   const results = sections
     .map((group) => ({
@@ -103,7 +129,10 @@ export function SettingsHub() {
       items: matches(group.title)
         ? group.items
         : group.items.filter(
-            (item) => matches(entryLabel(item)) || searchTerms[item.labelKey]?.some(matches),
+            (item) =>
+              matches(entryLabel(item)) ||
+              matches(taskAliases[item.href] ?? "") ||
+              searchTerms[item.labelKey]?.some(matches),
           ),
     }))
     .filter((group) => group.items.length > 0);
