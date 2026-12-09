@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
+import { useThemeStore } from "@/stores/theme-store";
 import { useSidebarStore } from "@/stores/sidebar-store";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -53,6 +54,7 @@ async function openPalette(palette = <CommandPalette />) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useThemeStore.setState({ designPreview: false });
   can.mockReturnValue(true);
   currentUser.mockReturnValue({ is_app_admin: false });
   vi.mocked(apiClient.get).mockImplementation((endpoint: string) =>
@@ -82,6 +84,59 @@ describe("the palette's destinations", () => {
     for (const item of NAV_GROUPS.flatMap((group) => group.items)) {
       expect(await screen.findByRole("option", { name: item.labelKey })).toBeInTheDocument();
     }
+  });
+
+  it.each([
+    ["workflows", "/workflows/launch"],
+    ["knowledge", "/rag/search"],
+    ["settings", "/settings"],
+  ])("opens %s from the operations palette", async (label, path) => {
+    useThemeStore.setState({ designPreview: true });
+    currentUser.mockReturnValue({ is_app_admin: true });
+    await openPalette();
+    expect(await screen.findByRole("option", { name: "Refund policy" })).toBeVisible();
+    expect(await screen.findByRole("option", { name: "Launch" })).toBeVisible();
+    for (const hidden of [
+      "startNewChat",
+      "agents",
+      "vault",
+      "profile",
+      "users",
+      "apiDocs",
+      "Getting Started",
+      "E2E Handbook",
+    ])
+      expect(screen.queryByRole("option", { name: hidden })).toBeNull();
+    expect(vi.mocked(apiClient.get).mock.calls.map(([endpoint]) => endpoint)).not.toContain(
+      "/agents",
+    );
+    expect(vi.mocked(apiClient.get).mock.calls.map(([endpoint]) => endpoint)).not.toContain("/kb");
+    await userEvent.click(screen.getByRole("option", { name: label }));
+    expect(push).toHaveBeenCalledWith(path);
+  });
+
+  it("limits preview search destinations and recent resources to the permitted navigation", async () => {
+    useThemeStore.setState({ designPreview: true });
+    can.mockImplementation((permission) => permission !== "workflows:view");
+    await openPalette(
+      <ConsolePresentationContext.Provider
+        value={{
+          dashboardDefault: null,
+          pending: false,
+          navigation: ["inbox", "workflows"],
+          settingsInSearch: false,
+          desktopInstallPrompt: true,
+          productNotices: true,
+          problem: false,
+        }}
+      >
+        <CommandPalette />
+      </ConsolePresentationContext.Provider>,
+    );
+    expect(screen.getByRole("option", { name: "inbox" })).toBeVisible();
+    for (const hidden of ["settings", "startNewChat", "workflows", "allProjects"])
+      expect(screen.queryByRole("option", { name: hidden })).toBeNull();
+    expect(apiClient.get).not.toHaveBeenCalled();
   });
 
   it("hides a destination the caller's role does not allow", async () => {

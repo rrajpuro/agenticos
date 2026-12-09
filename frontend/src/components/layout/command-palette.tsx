@@ -1,7 +1,6 @@
 "use client";
 
 import { useConsolePresentation } from "@/components/settings/console-experience-provider";
-import { presentedNavigation } from "@/lib/nav-sections";
 import { COMMAND_ITEM_FOCUS, MENU_ROW, SEARCH_FIELD_FOCUS } from "@/components/ui/control-styles";
 
 import {
@@ -24,6 +23,7 @@ import {
   LogOut,
   Plus,
   Search,
+  Settings,
   X,
 } from "lucide-react";
 import { ChatIcon as MessageSquare } from "@/components/icons/product-icons";
@@ -32,7 +32,8 @@ import { AgentAvatar } from "@/components/agents/agent-avatar";
 
 import { ADMIN_TABS } from "@/app/[locale]/(dashboard)/admin/admin-tabs";
 import { SETTINGS_TABS } from "@/app/[locale]/(dashboard)/settings/settings-tabs";
-import { NAV_GROUPS } from "@/components/layout/app-sidebar";
+import { NAV_GROUPS, OPERATIONS_GROUPS, presentedNavigation } from "@/lib/nav-sections";
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import type { PageTab } from "@/components/dashboard/page-tabs";
 import { useAuth } from "@/hooks";
 import { useProjects } from "@/hooks/use-projects";
@@ -53,21 +54,9 @@ import type { AgentList } from "@/types/agents";
 import type { KnowledgeBaseList } from "@/types";
 
 /**
- * ⌘K: every destination the product has, plus the things you would name rather
- * than navigate to - an agent, a knowledge base, a conversation.
- *
- * The navigation half is *derived* from the tables that define it - the
- * sidebar's `NAV_GROUPS`, `SETTINGS_TABS`, `ADMIN_TABS` - and not restated
- * here. Restating it is what had happened, and the palette lost the argument
- * with the product: it still offered a Profile page that only redirects
- * elsewhere and a `/docs` URL the frontend does not serve, while Agents,
- * Skills, Activity, Vault and MCP servers - five of the platform's primary
- * destinations - could not be reached from it at all. A list written twice is a
- * list that is wrong once.
- *
- * What it shows is filtered by permission, exactly as the sidebar filters: the
- * palette is the other way into the same pages, so offering a Viewer a jump to
- * a page that will refuse them would undo the filtering next to it.
+ * The palette follows the selected navigation layout. Classic also indexes
+ * individual configuration pages and resources. The operations layout keeps
+ * named chats and projects alongside everyday destinations and the Settings hub.
  */
 
 /** Enough recent conversations to be useful; the input narrows them from there. */
@@ -83,6 +72,8 @@ interface ConversationItem {
 
 export function CommandPalette() {
   const { navigation, settingsInSearch = true } = useConsolePresentation();
+  const preview = useDesignPreview();
+  const navigationGroups = preview ? OPERATIONS_GROUPS : NAV_GROUPS;
   const desktop = isDesktopShell(useShell());
   const router = useRouter();
   const t = useTranslations("nav");
@@ -135,21 +126,27 @@ export function CommandPalette() {
   // every page, and a closed dialog has no business costing three requests per
   // navigation. The keys are the ones the pages themselves use, so a palette
   // opened after visiting /agents reads the cache instead of the network.
+  const showProjects =
+    can(Perm.projectsView) &&
+    (!preview || navigation === null || navigation.includes("allProjects"));
+  const showConversations = !preview || navigation === null || navigation.includes("chat");
+  const showAgentBuilders = !preview && can(Perm.agentsView);
+  const showKnowledgeBases = !preview && can(Perm.collectionsView);
   const projectSearch = useDebounced(search);
   const projects = useProjects({
     search: projectSearch,
     limit: MAX_ENTITIES,
-    enabled: open && can(Perm.projectsView),
+    enabled: open && showProjects,
   });
   const agents = useQuery({
     queryKey: qk.agents.list(),
     queryFn: () => apiClient.get<AgentList>("/agents"),
-    enabled: open && can(Perm.agentsView),
+    enabled: open && showAgentBuilders,
   });
   const kbs = useQuery({
     queryKey: qk.kb.list(),
     queryFn: async () => (await apiClient.get<KnowledgeBaseList>("/kb")).items,
-    enabled: open && can(Perm.collectionsView),
+    enabled: open && showKnowledgeBases,
   });
   const conversations = useQuery({
     queryKey: qk.conversations.recent(RECENT_CONVERSATIONS),
@@ -157,19 +154,17 @@ export function CommandPalette() {
       apiClient.get<{ items: ConversationItem[] }>("/conversations", {
         params: { limit: String(RECENT_CONVERSATIONS) },
       }),
-    enabled: open,
+    enabled: open && showConversations,
   });
 
-  const agentItems = can(Perm.agentsView) ? (agents.data?.items.slice(0, MAX_ENTITIES) ?? []) : [];
-  const kbItems = can(Perm.collectionsView) ? (kbs.data?.slice(0, MAX_ENTITIES) ?? []) : [];
-  const conversationItems = conversations.data?.items ?? [];
+  const agentItems = showAgentBuilders ? (agents.data?.items.slice(0, MAX_ENTITIES) ?? []) : [];
+  const kbItems = showKnowledgeBases ? (kbs.data?.slice(0, MAX_ENTITIES) ?? []) : [];
+  const conversationItems = showConversations ? (conversations.data?.items ?? []) : [];
   const failedQueries = [
-    ...(can(Perm.projectsView)
-      ? [{ isError: projects.error !== null, refetch: projects.refetch }]
-      : []),
-    ...(can(Perm.agentsView) ? [agents] : []),
-    ...(can(Perm.collectionsView) ? [kbs] : []),
-    conversations,
+    ...(showProjects ? [{ isError: projects.error !== null, refetch: projects.refetch }] : []),
+    ...(showAgentBuilders ? [agents] : []),
+    ...(showKnowledgeBases ? [kbs] : []),
+    ...(showConversations ? [conversations] : []),
   ].filter((query) => query.isError);
 
   const go = (href: string) => {
@@ -181,7 +176,9 @@ export function CommandPalette() {
   // Every destination the navigation already offers. The section groups below
   // list the pages *inside* a section, and the section's own index is one of
   // them - without this, Admin appears twice.
-  const navigated = new Set(NAV_GROUPS.flatMap((group) => group.items).map((item) => item.href));
+  const navigated = new Set(
+    navigationGroups.flatMap((group) => group.items).map((item) => item.href),
+  );
 
   // A tab's own key, in this palette's own namespace: both tables name a `nav`
   // message, which is what `useTranslations("nav")` above is scoped to. The
@@ -265,9 +262,11 @@ export function CommandPalette() {
           {t("noMatches")}
         </Command.Empty>
 
-        <Group heading={t("quickActions")}>
-          <PaletteItem icon={Plus} label={t("startNewChat")} onSelect={() => go(ROUTES.CHAT)} />
-        </Group>
+        {!preview && (
+          <Group heading={t("quickActions")}>
+            <PaletteItem icon={Plus} label={t("startNewChat")} onSelect={() => go(ROUTES.CHAT)} />
+          </Group>
+        )}
 
         {/* Where the reader was, before every page they could go: the chat
             they left is the likeliest jump. */}
@@ -284,7 +283,7 @@ export function CommandPalette() {
           </Group>
         )}
 
-        {presentedNavigation(NAV_GROUPS, navigation).map((group) => {
+        {presentedNavigation(navigationGroups, navigation).map((group) => {
           if (group.adminOnly && !admin) return null;
           const items = group.items.filter((item) => !item.permission || can(item.permission));
           if (items.length === 0) return null;
@@ -294,7 +293,7 @@ export function CommandPalette() {
                 <PaletteItem
                   key={item.href}
                   icon={item.icon}
-                  label={t(item.labelKey)}
+                  label={t(item.displayKey ?? item.labelKey)}
                   onSelect={() => go(item.href)}
                 />
               ))}
@@ -302,7 +301,7 @@ export function CommandPalette() {
           );
         })}
 
-        {can(Perm.projectsView) && projects.projects.length > 0 && (
+        {showProjects && projects.projects.length > 0 && (
           <Group heading={t("projects")}>
             {projects.projects.map((project) => (
               <PaletteItem
@@ -351,23 +350,33 @@ export function CommandPalette() {
 
         {settingsInSearch && (
           <Group heading={t("settingsSection")}>
-            {sectionItems(SETTINGS_TABS.filter((tab) => !tab.shellOnly || desktop))}
+            {preview ? (
+              <PaletteItem
+                icon={Settings}
+                label={t("settings")}
+                onSelect={() => go(ROUTES.SETTINGS)}
+              />
+            ) : (
+              sectionItems(SETTINGS_TABS.filter((tab) => !tab.shellOnly || desktop))
+            )}
           </Group>
         )}
-        {admin && <Group heading={t("admin")}>{sectionItems(ADMIN_TABS)}</Group>}
+        {!preview && admin && <Group heading={t("admin")}>{sectionItems(ADMIN_TABS)}</Group>}
 
         <Group heading={t("account")}>
           {/* A developer's page, not a quick action for every member. */}
-          <PaletteItem
-            icon={BookOpen}
-            label={t("apiDocs")}
-            onSelect={() => {
-              changeOpen(false, false);
-              // The docs are FastAPI's, served by the backend. The frontend has
-              // no /docs route, so the old link opened its 404 page.
-              window.open(`${apiUrl}/docs`, "_blank", "noopener,noreferrer");
-            }}
-          />
+          {!preview && (
+            <PaletteItem
+              icon={BookOpen}
+              label={t("apiDocs")}
+              onSelect={() => {
+                changeOpen(false, false);
+                // The docs are FastAPI's, served by the backend. The frontend has
+                // no /docs route, so the old link opened its 404 page.
+                window.open(`${apiUrl}/docs`, "_blank", "noopener,noreferrer");
+              }}
+            />
+          )}
           <PaletteItem
             icon={LogOut}
             label={t("logout")}
