@@ -1,5 +1,5 @@
 ---
-source_sha: "b257f334157d"
+source_sha: "76ae76eff4f3"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -22,7 +22,7 @@ Los temas predeterminados distinguen el fondo, la barra lateral, las tarjetas y 
 
 Los agregados de uso y gasto del dashboard reutilizan la misma respuesta en memoria para el mismo periodo durante un máximo de 30 minutos. No son contadores en directo: los eventos de ejecución no actualizan estos agregados después de cada ejecución. Una recarga completa del navegador parte de una caché vacía y consulta de nuevo la API. Los diseños guardados solo se solicitan en la vista de organización, donde están disponibles los controles de distribución.
 
-Si la configuración de tu organización actual no está terminada, una fila **Finish setup** al pie de la barra lateral vuelve a ella: a tu propio inicio, o a la etapa de despliegue u organización mientras alguna siga sin terminar, como indica su descripción emergente. Su × pospone tu propio inicio durante el intervalo efectivo de 1, 3 o 7 días (un día de forma predeterminada); las filas de despliegue y organización no tienen × y permanecen hasta que su etapa termina. Tu propia fila también desaparece en cuanto envías un mensaje en un chat de esa organización.
+Si la configuración de tu organización actual no está terminada, una fila **Finish setup** te permite retomarla desde **Settings** en la vista previa o desde el pie de la barra lateral clásica: a tu propio inicio, o a la etapa de despliegue u organización mientras alguna siga sin terminar, como indica su descripción emergente. Su × pospone tu propio inicio durante el intervalo efectivo de 1, 3 o 7 días (un día de forma predeterminada); las filas de despliegue y organización no tienen × y permanecen hasta que su etapa termina. Tu propia fila también desaparece en cuanto envías un mensaje en un chat de esa organización.
 
 Si la etapa tiene más de un paso, la tarjeta cuenta los pasos que ya dejaste atrás, por ejemplo **2 de 6**, y llena una barra fina en proporción. Una etapa de un solo paso, o un paso fuera de su orden habitual, no muestra recuento.
 
@@ -30,7 +30,7 @@ La finalización y el aplazamiento se guardan en el servidor para tu pertenencia
 
 **Ajustes → Perfil** conserva siempre un enlace manual a la configuración, también cuando los recordatorios están desactivados. El recordatorio es una fila sencilla: un icono, su título y una flecha. No se inicia ningún recorrido automáticamente. En el mismo navegador, el enlace recuerda el último paso permitido para esta cuenta y organización sin guardar valores del formulario.
 
-Las propuestas de configuración y de la aplicación de escritorio comparten el pie de la barra lateral. El servidor devuelve juntas su disponibilidad y su orden; la consola las solicita después de los datos iniciales de la página y no muestra una invitación de sustitución mientras la configuración se carga o no está disponible.
+En el diseño clásico, las propuestas de configuración y de la aplicación de escritorio comparten el pie de la barra lateral. El servidor devuelve juntas su disponibilidad y su orden; la consola las solicita después de los datos iniciales de la página y no muestra una invitación de sustitución mientras la configuración se carga o no está disponible.
 
 Ambas son la misma fila - un icono, un título y una flecha - y dos propuestas se apilan en una tarjeta, de modo que nada queda oculto tras un carrusel. La barra lateral contraída conserva solo la propuesta de configuración, como icono. Descartar la invitación al escritorio la pausa durante catorce días para esta cuenta, en todos sus dispositivos y organizaciones.
 
@@ -1657,7 +1657,7 @@ Los administradores pueden revisar los ajustes del equipo y del despliegue o ir 
 
 Studio es el diseño predeterminado de esas etapas - abierto desde un elemento de **Finish setup** o por un administrador de organización -, y los otros diseños siguen disponibles mediante parámetros de vista previa. Studio utiliza una columna de formulario y una navegación compacta sin personajes decorativos repetidos. El aspecto se elige en un carrusel de los colores reales del avatar de la cuenta: explorar no guarda una selección; elegir utiliza el guardado habitual de la cuenta. El movimiento respeta las preferencias de la aplicación y del sistema.
 
-Studio mantiene el encabezado y las acciones inferiores en su sitio al cambiar de paso. La galería de avatares centra la vista previa al arrastrar o usar las flechas; solo elegirla guarda la selección. El movimiento reducido desactiva el resorte y las transiciones entre pasos. La configuración pendiente se recuerda únicamente en la barra lateral, sin un segundo banner sobre el espacio de trabajo.
+Studio mantiene el encabezado y las acciones inferiores en su sitio al cambiar de paso. La galería de avatares centra la vista previa al arrastrar o usar las flechas; solo elegirla guarda la selección. El movimiento reducido desactiva el resorte y las transiciones entre pasos.
 
 Las cuentas nuevas abren `/onboarding` tras registrarse con contraseña o iniciar sesión por primera vez mediante OAuth o directorio, incluido el registro desde una invitación. Aquí también se pueden revisar y aceptar invitaciones. Unirse requiere una decisión explícita. El idioma se guarda en la cuenta y se entrega a los agentes mediante `{{language}}` y el contexto de la persona. Sirve como alternativa para el idioma de respuesta, no como obligación de usar el idioma de la interfaz en cada mensaje.
 
