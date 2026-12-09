@@ -42,7 +42,7 @@ As space narrows, the conversation list collapses before application navigation.
 
 /chat also starts the application navigation as icons, at any window width, leaving the width to the conversation. Widening it there is remembered for the chat alone; other pages keep their own setting.
 
-The design preview puts navigation, projects and chats in one sidebar. Expand a project to open one of its chats, or choose a recent chat outside a project. On a phone, open the menu to reach the same sidebar.
+The optional OpenCode frontend opens chats from your active AgenticOS workspace. An existing chat keeps its conversation history when you switch frontends.
 
 Workspace stays disabled until the conversation has a message; opening it never creates an empty conversation. The folder button then opens or closes the panel, restoring its last tab. In a chat with Desktop available, clicking a Computer use screenshot opens that Desktop panel.
 
@@ -220,7 +220,7 @@ Conversation search checks both titles and indexed message text, including archi
 
 ## Console experience { #console-experience }
 
-The classic sidebar is the default. To organize the sidebar around daily work, open **Appearance** in the account menu and turn on **Preview the new design**. The switch is also under **Settings → Profile → Appearance**. The choice stays in this browser after a reload. Turn it off to restore the classic sidebar and chat layout.
+Classic is the default frontend. If your deployment offers OpenCode, open **Appearance** in the account menu and turn on **Use the OpenCode frontend**. The same switch appears under **Settings → Profile → Appearance**. This browser remembers your choice. Select **Return to Classic** in OpenCode to switch back.
 
 Deployment administrators choose availability in **account menu → Admin → Deployment → Identity**. Organization administrators set starting defaults in the organization’s **AI & services** settings. Each member can override those defaults in **Settings → Profile**, for the current workspace only. **Inbox preview**, **Prompt suggestions**, **Welcome greeting** and **Feature hints** are independent choices. A deployment-disabled element stays unavailable; a member can override an organization default. Theme, style and language remain account-wide.
 
@@ -1217,9 +1217,9 @@ count clean completions only.
 
 ## What each area is for
 
-With **Preview the new design** on, use **Inbox** for approvals and questions, **Activity** for run history and **Background work** for tasks in progress. You can also open **Overview**, **Chat**, **Apps** and **Projects**. Personal navigation choices can move daily destinations under **More**.
+OpenCode uses your existing AgenticOS sign-in. **Inbox** and **Settings** open in the AgenticOS console. Choosing **Chat** there returns you to OpenCode.
 
-Open **Settings** at the foot of the sidebar or from the phone menu. Under **Agent & workflow setup**, open **Run workflows** to launch a published workflow, or **Published workflows** to browse if you have view access only. **Workflows** opens the workflow builder list. Under **Knowledge & data**, **Search knowledge** searches your sources and **Documents** opens your files. You can search the Settings index by name. The index includes your personal settings and the organization and deployment settings available to you.
+Open **Settings** from OpenCode. Under **Agent & workflow setup**, open **Run workflows** to launch a published workflow, or **Published workflows** to browse if you have view access only. **Workflows** opens the workflow builder list. Under **Knowledge & data**, **Search knowledge** searches your sources and **Documents** opens your files. You can search the Settings index by name. The index includes your personal settings and the organization and deployment settings available to you.
 
 In the classic sidebar, **Overview** (Dashboard), **Chat** and **Inbox** appear first. **Build & manage**
 keeps Agents, Workflows, Routines, [Event sources](triggers.md#reusable-event-sources)

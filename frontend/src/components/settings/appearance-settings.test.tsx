@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useMotionStore } from "@/stores/motion-store";
+import { PublicConfigProvider } from "@/components/public-config/public-config-provider";
+import { DEFAULT_PUBLIC_CONFIG } from "@/lib/public-config";
 import { useThemeStore } from "@/stores/theme-store";
 import { useVoiceGlowStore } from "@/stores/voice-glow-store";
 import { useWorkflowNodeStyleStore } from "@/stores/workflow-node-style-store";
@@ -28,21 +30,36 @@ beforeEach(() => {
 });
 
 describe("AppearanceSettings", () => {
-  it("offers a labelled, keyboard-operable switch to enter and leave the new design", async () => {
+  it("opens the available OpenCode frontend with the keyboard", async () => {
+    const assign = vi.fn();
+    const location = vi.spyOn(window, "location", "get").mockReturnValue({
+      ...window.location,
+      pathname: "/settings/profile",
+      search: "?tab=appearance",
+      assign,
+    });
+    try {
+      render(
+        <PublicConfigProvider config={{ ...DEFAULT_PUBLIC_CONFIG, openCodeFrontendEnabled: true }}>
+          <AppearanceSettings />
+        </PublicConfigProvider>,
+      );
+      const toggle = screen.getByRole("switch", { name: "Use the OpenCode frontend" });
+      expect(toggle).not.toBeChecked();
+      expect(toggle).toHaveAccessibleDescription(
+        "Open chat in OpenCode. This browser remembers your choice.",
+      );
+      toggle.focus();
+      await userEvent.keyboard("[Space]");
+      expect(assign).toHaveBeenCalledWith("/open-opencode");
+    } finally {
+      location.mockRestore();
+    }
+  });
+
+  it("only offers the alternative when the deployment serves it", () => {
     render(<AppearanceSettings />);
-    const toggle = screen.getByRole("switch", { name: "Preview the new design" });
-    expect(toggle).not.toBeChecked();
-    expect(toggle).toHaveAccessibleDescription(
-      "Use the redesigned navigation and chat in this browser.",
-    );
-    toggle.focus();
-    await userEvent.keyboard("[Space]");
-    expect(toggle).toBeChecked();
-    expect(toggle).toHaveFocus();
-    expect(useThemeStore.getState().designPreview).toBe(true);
-    await userEvent.keyboard("[Space]");
-    expect(toggle).not.toBeChecked();
-    expect(useThemeStore.getState().designPreview).toBe(false);
+    expect(screen.queryByText("Use the OpenCode frontend")).not.toBeInTheDocument();
   });
 
   it("anchors its tour stop on the card", () => {

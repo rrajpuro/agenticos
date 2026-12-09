@@ -1,0 +1,11 @@
+# AgenticOS OpenCode frontend
+
+This frontend builds OpenCode’s upstream Solid web application at `v2.5.0`, commit `e6b216fd824d02493c7696e0dd012ddead3e6135`. The application supplies the shell, project and session navigation, timeline, tool rendering, and composer. The AgenticOS adapter supplies authentication, workspace membership, projects, agents, conversations and streaming responses.
+
+Run `./frontend-opencode/build.sh` from the serving checkout. It requires Git, Node.js and npm, or Bun 1.4.4 and Git. The script verifies the pinned Git revision, applies `upstream.patch`, copies `integration/` and `adapter/` into the upstream app, installs the web app’s locked dependency subset and builds `frontend-opencode/dist/`. The source cache and generated distribution are ignored by Git.
+
+Serve the distribution on the same origin as the AgenticOS Next console and its `/api/` proxy. Set `root * /absolute/path/to/frontend-opencode/dist` inside the Caddy site and import `/absolute/path/to/frontend-opencode/Caddyfile.example` alongside the existing Next fallback. This mounts the app under `/opencode/` and preserves deep links. After the mount works, set `OPENCODE_FRONTEND_ENABLED=true` on the Next service and restart it. Members can choose **Use the OpenCode frontend** in Appearance and **Return to Classic** from the workspace. Projects, Inbox, Settings and other administration pages continue to run in the existing console. The build includes the upstream MIT notice, font notices and Vite’s bundled dependency notices under `/opencode/licenses/`.
+
+The patches select the upstream vertical project navigation, register the AgenticOS entry and omit coding-server plugins. AgenticOS injects its authenticated transport into the upstream web platform and scopes GUI and draft persistence to the signed-in user and active organization. Settings, Inbox and Return to Classic navigate to the existing console.
+
+Upstream sources: [OpenCode app](https://github.com/anomalyco/opencode/tree/e6b216fd824d02493c7696e0dd012ddead3e6135/packages/app), [session UI](https://github.com/anomalyco/opencode/tree/e6b216fd824d02493c7696e0dd012ddead3e6135/packages/session-ui), [license](https://github.com/anomalyco/opencode/blob/e6b216fd824d02493c7696e0dd012ddead3e6135/LICENSE).

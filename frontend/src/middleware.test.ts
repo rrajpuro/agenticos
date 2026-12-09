@@ -148,3 +148,47 @@ describe("the content security policy", () => {
     expect(nonceOf(first)).not.toBe(nonceOf(second));
   });
 });
+
+describe("the optional OpenCode frontend", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  function visit(path: string, selected = false, method = "GET") {
+    return middleware(
+      new NextRequest(new URL(path, "https://console.test"), {
+        method,
+        headers: selected ? { cookie: "agenticos-frontend=opencode" } : {},
+      }),
+    );
+  }
+  it("only changes an enabled site's explicitly selected chat entry", () => {
+    expect(redirectedTo(visit("/chat", true))).toBeNull();
+    vi.stubEnv("OPENCODE_FRONTEND_ENABLED", "true");
+    expect(redirectedTo(visit("/chat"))).toBeNull();
+    for (const path of ["/", "/chat", "/pl/chat"])
+      expect(redirectedTo(visit(path, true))).toBe("/opencode/");
+    expect(redirectedTo(visit("/chat?id=one&_rsc=internal", true))).toBe("/opencode/?id=one");
+    expect(redirectedTo(visit("/chat?project=p", true))).toBe("/opencode/?project=p");
+    for (const path of [
+      "/login?returnTo=/settings",
+      "/inbox",
+      "/settings",
+      "/chat?id=one&message=m",
+    ]) {
+      expect(redirectedTo(visit(path, true))).toBeNull();
+    }
+    expect(redirectedTo(visit("/chat", true, "POST"))).toBeNull();
+  });
+  it("selects and leaves OpenCode, carrying only a local chat address", () => {
+    vi.stubEnv("OPENCODE_FRONTEND_ENABLED", "true");
+    vi.stubEnv("PUBLIC_SITE_URL", "https://public.test:3000");
+    const start = visit("/open-opencode?project=p&to=https://unrelated.test");
+    expect(start.headers.get("location")).toBe("https://public.test:3000/opencode/?project=p");
+    expect(start.cookies.get("agenticos-frontend")).toMatchObject({
+      value: "opencode",
+      httpOnly: true,
+      secure: true,
+    });
+    const back = visit("/classic?id=c", true);
+    expect(redirectedTo(back)).toBe("/chat?id=c");
+    expect(back.cookies.get("agenticos-frontend")?.value).toBe("");
+  });
+});

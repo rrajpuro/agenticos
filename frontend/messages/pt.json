@@ -16998,8 +16998,8 @@
     "reducedMotion": "Desligado enquanto a redução de movimento estiver ativada"
   },
   "appearance": {
-    "designPreview": "Experimentar o novo design",
-    "designPreviewHint": "Use a nova navegação e o novo chat neste navegador.",
+    "designPreview": "Usar a interface do OpenCode",
+    "designPreviewHint": "Abre a conversa no OpenCode. Este navegador memoriza a sua escolha.",
     "description": "Tema, estilo e idioma seguem sua conta; as animações ficam neste navegador.",
     "theme": "Tema",
     "voiceGlowHint": "Como a caixa de conversa reage à sua voz durante o ditado",

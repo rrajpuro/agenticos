@@ -9,6 +9,8 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PublicConfigProvider } from "@/components/public-config/public-config-provider";
+import { DEFAULT_PUBLIC_CONFIG } from "@/lib/public-config";
 import { useThemeStore } from "@/stores/theme-store";
 
 const env = vi.hoisted(() => ({ mounted: true, push: vi.fn() }));
@@ -40,15 +42,35 @@ beforeEach(() => {
 });
 
 describe("AppearanceMenu", () => {
-  it("can turn off the active design preview from the current page with the keyboard", async () => {
-    useThemeStore.setState({ designPreview: true });
-    inMenu(<AppearanceMenu />);
-    await openSubmenu(/Appearance/);
-    const item = screen.getByRole("menuitemcheckbox", { name: "Preview the new design" });
-    expect(item).toBeChecked();
-    item.focus();
-    await userEvent.keyboard("{Enter}");
-    expect(useThemeStore.getState().designPreview).toBe(false);
+  it("returns to the same conversation in Classic from the keyboard", async () => {
+    const assign = vi.fn();
+    const location = vi.spyOn(window, "location", "get").mockReturnValue({
+      ...window.location,
+      pathname: "/pl/chat",
+      search: "?id=one",
+      assign,
+    });
+    try {
+      inMenu(
+        <PublicConfigProvider
+          config={{
+            ...DEFAULT_PUBLIC_CONFIG,
+            openCodeFrontendEnabled: true,
+            openCodePreferred: true,
+          }}
+        >
+          <AppearanceMenu />
+        </PublicConfigProvider>,
+      );
+      await openSubmenu(/Appearance/);
+      const item = screen.getByRole("menuitemcheckbox", { name: "Use the OpenCode frontend" });
+      expect(item).toBeChecked();
+      item.focus();
+      await userEvent.keyboard("{Enter}");
+      expect(assign).toHaveBeenCalledWith("/classic?id=one");
+    } finally {
+      location.mockRestore();
+    }
   });
 
   it("switches the theme", async () => {

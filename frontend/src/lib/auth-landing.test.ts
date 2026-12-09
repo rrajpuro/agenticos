@@ -83,21 +83,24 @@ describe("getting to where a fresh session lands", () => {
     expect(navigate).toHaveBeenCalledWith("/agents/a-1");
   });
 
-  it("loads the document when it does", () => {
-    // next@16.2's segment cache appends the fragment a second time on a soft
-    // navigation, so `/path#x` arrives as `/path#x#x` in a production build.
-    const assign = vi.fn();
-    vi.spyOn(window, "location", "get").mockReturnValue({
-      ...window.location,
-      assign,
-    } as unknown as Location);
-    const navigate = vi.fn();
+  it.each(["/agents/a-1#tools", "/open-opencode?project=p"])(
+    "loads the document for %s",
+    (destination) => {
+      // next@16.2's segment cache appends the fragment a second time on a soft
+      // navigation, so `/path#x` arrives as `/path#x#x` in a production build.
+      const assign = vi.fn();
+      vi.spyOn(window, "location", "get").mockReturnValue({
+        ...window.location,
+        assign,
+      } as unknown as Location);
+      const navigate = vi.fn();
 
-    goToDestination("/agents/a-1#tools", navigate);
+      goToDestination(destination, navigate);
 
-    expect(assign).toHaveBeenCalledWith("/agents/a-1#tools");
-    expect(navigate).not.toHaveBeenCalled();
-  });
+      expect(assign).toHaveBeenCalledWith(destination);
+      expect(navigate).not.toHaveBeenCalled();
+    },
+  );
 });
 
 it("replaces browser history for a signed-in fragment redirect", () => {

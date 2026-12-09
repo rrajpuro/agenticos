@@ -8,6 +8,8 @@ import { ThemeProvider } from "./theme-provider";
 import * as commands from "@/lib/desktop/commands";
 import * as chrome from "@/lib/mobile/chrome";
 import * as shell from "@/lib/desktop/shell";
+import { PublicConfigProvider } from "@/components/public-config/public-config-provider";
+import { DEFAULT_PUBLIC_CONFIG } from "@/lib/public-config";
 import { useThemeStore } from "@/stores/theme-store";
 import { useMotionStore } from "@/stores/motion-store";
 
@@ -286,15 +288,23 @@ describe("the look", () => {
   });
 });
 
-it("applies and removes the preview in place while preserving the chosen theme and look", () => {
+it("uses the selected frontend's navigation on supporting pages and the Classic layout for native chat links", () => {
   useThemeStore.setState({ theme: "dark", look: "graphite" });
-  render(<ThemeProvider>{null}</ThemeProvider>);
-  expect(root()).not.toHaveAttribute(DESIGN_ATTRIBUTE);
-  act(() => useThemeStore.getState().setDesignPreview(true));
+  const supportingPage = () => (
+    <PublicConfigProvider
+      config={{ ...DEFAULT_PUBLIC_CONFIG, openCodeFrontendEnabled: true, openCodePreferred: true }}
+    >
+      <ThemeProvider>{null}</ThemeProvider>
+    </PublicConfigProvider>
+  );
+  route.pathname = "/settings";
+  const { rerender } = render(supportingPage());
   expect(root()).toHaveAttribute(DESIGN_ATTRIBUTE, "preview");
   expect(root()).toHaveClass("dark");
-  act(() => useThemeStore.getState().setDesignPreview(false));
+  route.pathname = "/pl/chat";
+  rerender(supportingPage());
   expect(root()).not.toHaveAttribute(DESIGN_ATTRIBUTE);
+  expect(useThemeStore.getState().designPreview).toBe(false);
   expect(root()).toHaveAttribute("data-look", "graphite");
 });
 

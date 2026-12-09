@@ -16708,8 +16708,8 @@
     "reducedMotion": "Aus, solange Bewegung reduziert ist"
   },
   "appearance": {
-    "designPreview": "Neues Design ausprobieren",
-    "designPreviewHint": "Die neue Navigation und den neuen Chat in diesem Browser verwenden.",
+    "designPreview": "OpenCode-Oberfläche verwenden",
+    "designPreviewHint": "Öffnet den Chat in OpenCode. Dieser Browser merkt sich deine Auswahl.",
     "description": "Design, Stil und Sprache folgen Ihrem Konto; Bewegung bleibt in diesem Browser.",
     "theme": "Design",
     "voiceGlowHint": "Wie das Chatfeld beim Diktieren auf Ihre Stimme reagiert",

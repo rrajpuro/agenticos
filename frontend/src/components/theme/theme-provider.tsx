@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 
+import { usePublicConfig } from "@/components/public-config/public-config-provider";
+import { stripLocale } from "@/lib/active-route";
 import { usePathname } from "next/navigation";
 import {
   DESKTOP_SETUP_ATTRIBUTE,
@@ -89,8 +91,12 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     () => true,
     () => false,
   );
-  const { theme, look, designPreview } = useThemeStore();
-  const setupPage = isDesktopSetupPath(usePathname());
+  const { theme, look, setDesignPreview } = useThemeStore();
+  const { openCodePreferred } = usePublicConfig();
+  const pathname = usePathname();
+  const setupPage = isDesktopSetupPath(pathname);
+  // Classic also owns unsupported chat deep links while OpenCode is selected.
+  const designPreview = !!openCodePreferred && stripLocale(pathname ?? "/") !== "/chat";
   useLayoutEffect(() => {
     const shell = readShellInfo();
     document.documentElement.toggleAttribute(
@@ -106,9 +112,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   useLayoutEffect(() => {
     if (!hydrated) return;
     const root = document.documentElement;
+    if (useThemeStore.getState().designPreview !== designPreview) setDesignPreview(designPreview);
     if (designPreview) root.setAttribute(DESIGN_ATTRIBUTE, "preview");
     else root.removeAttribute(DESIGN_ATTRIBUTE);
-  }, [designPreview, hydrated]);
+  }, [designPreview, hydrated, setDesignPreview]);
 
   // The desktop app's console window draws its material and its title bar in
   // the chosen mode, and builds itself that way on the next launch - so the

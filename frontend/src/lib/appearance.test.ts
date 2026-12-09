@@ -54,14 +54,14 @@ describe("isLook", () => {
 });
 
 describe("the appearance bootstrap", () => {
-  it("paints the preview only for an explicit opt-in, independently of the look", () => {
+  it("ignores the previous local frontend preference while applying the look", () => {
     for (const designPreview of [undefined, "true", false, true]) {
       localStorage.setItem(
         THEME_STORAGE_KEY,
         JSON.stringify({ state: { theme: "dark", look: "paper", designPreview } }),
       );
       boot();
-      expect(root().getAttribute(DESIGN_ATTRIBUTE)).toBe(designPreview === true ? "preview" : null);
+      expect(root().getAttribute(DESIGN_ATTRIBUTE)).toBeNull();
       expect(root().getAttribute(LOOK_ATTRIBUTE)).toBe("paper");
     }
   });

@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { usePublicConfig } from "@/components/public-config/public-config-provider";
+import { switchConsole } from "@/lib/console-frontend";
 import { NativeDisclosure } from "@/components/ui/native-disclosure";
 import { ContextHelp } from "@/components/ui/context-help";
 import { ChoiceGroup } from "@/components/ui/choice-group";
@@ -65,7 +67,8 @@ export function AppearanceSettings() {
   const tTheme = useTranslations("theme");
   const tGlow = useTranslations("voiceGlow");
   const mounted = useMounted();
-  const { theme, setTheme, look, setLook, designPreview, setDesignPreview } = useThemeStore();
+  const { openCodeFrontendEnabled, openCodePreferred } = usePublicConfig();
+  const { theme, setTheme, look, setLook } = useThemeStore();
   const resolved = useResolvedTheme();
   const { style, setStyle } = useVoiceGlowStore();
   const { motion, setMotion } = useMotionStore();
@@ -77,21 +80,22 @@ export function AppearanceSettings() {
     <div data-tour="settings-appearance">
       <SectionCard framed title={tTheme("appearance")} description={t("description")}>
         <div className="space-y-5">
-          <SettingsRow
-            htmlFor="appearance-design-preview"
-            label={t("designPreview")}
-            description={t("designPreviewHint")}
-            descriptionId="appearance-design-preview-hint"
-            control={
-              <Switch
-                id="appearance-design-preview"
-                aria-describedby="appearance-design-preview-hint"
-                checked={mounted && designPreview}
-                disabled={!mounted}
-                onCheckedChange={setDesignPreview}
-              />
-            }
-          />
+          {openCodeFrontendEnabled && (
+            <SettingsRow
+              htmlFor="appearance-design-preview"
+              label={t("designPreview")}
+              description={t("designPreviewHint")}
+              descriptionId="appearance-design-preview-hint"
+              control={
+                <Switch
+                  id="appearance-design-preview"
+                  aria-describedby="appearance-design-preview-hint"
+                  checked={Boolean(openCodePreferred)}
+                  onCheckedChange={switchConsole}
+                />
+              }
+            />
+          )}
           <Setting id="appearance-theme" label={t("theme")}>
             <ChoiceGroup
               labelledBy="appearance-theme"

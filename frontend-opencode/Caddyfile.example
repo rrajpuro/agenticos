@@ -1,0 +1,16 @@
+# Inside the same HTTPS site as the Next.js console, set
+# root * /absolute/path/to/frontend-opencode/dist and import this file.
+redir /opencode /opencode/?{query} 308
+handle_path /opencode/* {
+	@document {
+		method GET HEAD
+		header Accept *text/html*
+	}
+	handle @document {
+		header Set-Cookie "agenticos-frontend=opencode; Path=/; Max-Age=31536000; SameSite=Lax; Secure; HttpOnly"
+		header Cache-Control "private, no-store"
+		try_files {path} /index.html
+		file_server
+	}
+	file_server
+}

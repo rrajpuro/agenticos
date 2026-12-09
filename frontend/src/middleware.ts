@@ -9,6 +9,13 @@ import {
   routing,
 } from "./lib/locale-routing";
 import { readPublicConfig } from "./lib/public-config";
+import {
+  chatHandoff,
+  CLASSIC_ENTRY,
+  FRONTEND_COOKIE,
+  OPENCODE_BASE,
+  OPENCODE_ENTRY,
+} from "./lib/console-frontend";
 import { contentSecurityPolicyHeader } from "./lib/security-headers";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -93,9 +100,46 @@ function withContentSecurityPolicy(response: NextResponse, csp: string): NextRes
   return response;
 }
 
+/** Switch documents only for chat URLs the mounted OpenCode frontend supports. */
+function frontendRedirect(request: NextRequest, preferred: boolean): NextResponse | null {
+  const { pathname, searchParams } = request.nextUrl;
+  const choosing = pathname === OPENCODE_ENTRY || pathname === CLASSIC_ENTRY;
+  const locale = localePrefixOf(pathname);
+  const plain = (locale ? pathname.slice(locale.length + 1) : pathname).replace(/\/+$/, "") || "/";
+  const chat =
+    (plain === "/" || plain === "/chat") &&
+    [...searchParams.keys()].every((key) => ["id", "project", "new", "_rsc"].includes(key));
+  if (!choosing && !(preferred && chat)) return null;
+
+  const classic = pathname === CLASSIC_ENTRY;
+  const origin = process.env.PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
+  const destination =
+    classic && searchParams.get("to") === "login"
+      ? "/login"
+      : chatHandoff(classic ? "/chat" : OPENCODE_BASE, searchParams);
+  const response = NextResponse.redirect(new URL(destination, origin), 303);
+  response.headers.set("Cache-Control", "private, no-store");
+  if (classic) response.cookies.delete(FRONTEND_COOKIE);
+  else if (choosing)
+    response.cookies.set(FRONTEND_COOKIE, "opencode", {
+      path: "/",
+      maxAge: 31_536_000,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: new URL(origin).protocol === "https:",
+    });
+  return response;
+}
+
 export default function middleware(request: NextRequest): NextResponse {
   const nonce = generateNonce();
-  const { value: csp } = contentSecurityPolicyHeader(readPublicConfig(process.env), nonce);
+  const config = readPublicConfig(process.env, request.cookies.get(FRONTEND_COOKIE)?.value);
+  const { value: csp } = contentSecurityPolicyHeader(config, nonce);
+
+  if (config.openCodeFrontendEnabled && request.method === "GET") {
+    const redirected = frontendRedirect(request, !!config.openCodePreferred);
+    if (redirected) return withContentSecurityPolicy(redirected, csp);
+  }
 
   const restored = restorePickedLocale(request);
   if (restored) return withContentSecurityPolicy(restored, csp);

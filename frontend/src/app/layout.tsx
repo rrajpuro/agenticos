@@ -9,6 +9,8 @@ import { MotionScript } from "@/components/theme/motion-script";
 import { readBranding } from "@/lib/branding-server";
 import { LOGO_VERSION } from "@/lib/logo.generated";
 import { readPublicConfig } from "@/lib/public-config";
+import { FRONTEND_COOKIE } from "@/lib/console-frontend";
+import { cookies } from "next/headers";
 import { SITE, siteOrigin } from "@/lib/seo";
 
 // Vendored, not `next/font/google`: that helper resolves a family against
@@ -295,7 +297,11 @@ export default async function RootLayout({
   // name: the brand link, the sign-in header and the footer are all in the first
   // paint, and a client fetch shows `agenticos` for a frame before the real name.
   const branding = await readBranding();
-  const publicConfig = readPublicConfig(process.env);
+  const preference =
+    process.env.OPENCODE_FRONTEND_ENABLED === "true"
+      ? (await cookies()).get(FRONTEND_COOKIE)?.value
+      : undefined;
+  const publicConfig = readPublicConfig(process.env, preference);
 
   return (
     <html

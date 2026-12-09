@@ -26,6 +26,9 @@ export type SignInProvider = AuthProvider | "oidc" | "ldap" | "kerberos";
 const UNBRANDED: readonly SignInProvider[] = ["oidc", "ldap", "kerberos"];
 
 export interface PublicConfig {
+  /** Optional same-origin frontend mounted at /opencode/. */
+  openCodeFrontendEnabled?: boolean;
+  openCodePreferred?: boolean;
   /** Optional collector origin for signed presence, never a credential. */
   diagnosticsUrl?: string;
   /** The API origin the browser calls directly: OAuth login, embed uploads, `/docs`. */
@@ -81,6 +84,8 @@ export interface PublicConfig {
 }
 
 export const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
+  openCodeFrontendEnabled: false,
+  openCodePreferred: false,
   diagnosticsUrl: "https://analytics-agenticos.testapp.ovh",
   apiUrl: "http://localhost:8000",
   wsUrl: "ws://localhost:8000",
@@ -139,8 +144,13 @@ function icon(value: string | undefined): AuthProvider | null {
  * `OAUTH_PROVIDERS` set to the empty string means no providers, which is how a
  * deployment turns the buttons off.
  */
-export function readPublicConfig(env: Readonly<Record<string, string | undefined>>): PublicConfig {
+export function readPublicConfig(
+  env: Readonly<Record<string, string | undefined>>,
+  selectedFrontend?: string,
+): PublicConfig {
   return {
+    openCodeFrontendEnabled: env.OPENCODE_FRONTEND_ENABLED === "true",
+    openCodePreferred: env.OPENCODE_FRONTEND_ENABLED === "true" && selectedFrontend === "opencode",
     diagnosticsUrl: ["false", "0", "off", "no"].includes(
       env.DIAGNOSTICS_ENABLED?.trim().toLowerCase() ?? "",
     )

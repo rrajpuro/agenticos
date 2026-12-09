@@ -15,7 +15,7 @@ interface ThemeState {
   editedField: "theme" | "look" | null;
   /** The console's style, orthogonal to light and dark (`lib/appearance.ts`). */
   look: Look;
-  /** Browser-local opt-in for the new console layout. */
+  /** Display the native operations navigation on supporting pages of the OpenCode frontend. */
   designPreview: boolean;
   setDesignPreview: (enabled: boolean) => void;
   setTheme: (theme: Theme) => void;
@@ -40,7 +40,7 @@ export const useThemeStore = create<ThemeState>()(
       // The key `APPEARANCE_BOOTSTRAP_SCRIPT` reads the look from before the
       // first paint, which is why it is a shared constant and not a literal.
       name: THEME_STORAGE_KEY,
-      partialize: ({ theme, look, designPreview }) => ({ theme, look, designPreview }),
+      partialize: ({ theme, look }) => ({ theme, look }),
       merge: (persisted: unknown, current) => {
         const saved = persisted !== null && typeof persisted === "object" ? persisted : {};
         const theme = "theme" in saved ? saved.theme : undefined;
@@ -49,7 +49,6 @@ export const useThemeStore = create<ThemeState>()(
           ...current,
           theme: theme === "light" || theme === "dark" || theme === "system" ? theme : "system",
           look: isLook(look) ? look : defaultLook(readShellInfo()?.platform),
-          designPreview: "designPreview" in saved && saved.designPreview === true,
         };
       },
     },

@@ -3,6 +3,7 @@ import { THEME_STORAGE_KEY } from "@/lib/appearance";
 import { useThemeStore } from "./theme-store";
 
 afterEach(async () => {
+  useThemeStore.setState({ designPreview: false });
   localStorage.clear();
   delete window.__AGENTICOS_SHELL__;
   await useThemeStore.persist.rehydrate();
@@ -55,17 +56,17 @@ it("keeps browser defaults and rejects invalid saved values", async () => {
   });
 });
 
-it("persists the design choice alongside theme and look without registering an account edit", async () => {
-  useThemeStore.getState().setLook("paper");
-  const { editRevision } = useThemeStore.getState();
-  useThemeStore.getState().setDesignPreview(true);
+it("derives frontend selection from the current page independently of stored appearance", async () => {
+  localStorage.setItem(
+    THEME_STORAGE_KEY,
+    JSON.stringify({ state: { look: "paper", designPreview: true } }),
+  );
   await useThemeStore.persist.rehydrate();
-  expect(useThemeStore.getState()).toMatchObject({
-    designPreview: true,
-    editRevision,
-    look: "paper",
-  });
-  expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).toMatchObject({
-    state: { designPreview: true, look: "paper" },
-  });
+  const { editRevision } = useThemeStore.getState();
+  expect(useThemeStore.getState()).toMatchObject({ designPreview: false, look: "paper" });
+  useThemeStore.getState().setDesignPreview(true);
+  expect(useThemeStore.getState()).toMatchObject({ designPreview: true, editRevision });
+  expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!).state).not.toHaveProperty(
+    "designPreview",
+  );
 });

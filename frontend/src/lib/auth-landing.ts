@@ -1,4 +1,5 @@
 import { isSafeReturnPath } from "@/lib/safe-return-path";
+import { OPENCODE_ENTRY } from "@/lib/console-frontend";
 import { ROUTES } from "@/lib/constants";
 import { invitationFlowFrom, pendingLandingFor } from "@/lib/invitation-links";
 
@@ -118,7 +119,7 @@ export function goToDestination(
   navigate: (href: string) => void,
   replace = false,
 ): void {
-  if (destination.includes("#")) {
+  if (destination.includes("#") || destination.split("?")[0] === OPENCODE_ENTRY) {
     if (replace) window.location.replace(destination);
     else window.location.assign(destination);
     return;
