@@ -32,6 +32,42 @@ index 4af7e15e..4175da73 100644
        <Font />
        <ThemeProvider onThemeApplied={(mode, scheme) => props.onThemeApplied?.(mode, scheme)}>
          <LanguageProvider locale={props.locale} onNativeTranslations={props.onNativeTranslations}>
+diff --git a/packages/app/src/composer/commands.tsx b/packages/app/src/composer/commands.tsx
+index bf7913ae..aa6ef7a2 100644
+--- a/packages/app/src/composer/commands.tsx
++++ b/packages/app/src/composer/commands.tsx
+@@ -106,7 +106,7 @@ export const useComposerCommands = (input: { model?: ModelSelection } = {}) => {
+     ))
+   }
+ 
+-  command.register("composer", () => [
++  const options = () => [
+     modelCommand({
+       id: "model.choose",
+       title: language.t("command.model.choose"),
+@@ -160,5 +160,8 @@ export const useComposerCommands = (input: { model?: ModelSelection } = {}) => {
+       disabled: !local.agent.visible(),
+       onSelect: () => local.agent.move(-1),
+     }),
+-  ])
++  ]
++
++  // AgenticOS selects the model and provider through each published agent.
++  command.register("composer", () => options().filter((option) => option.id.startsWith("agent.")))
+ }
+diff --git a/packages/app/src/composer/composer.tsx b/packages/app/src/composer/composer.tsx
+index 6ffe6d23..17587d72 100644
+--- a/packages/app/src/composer/composer.tsx
++++ b/packages/app/src/composer/composer.tsx
+@@ -66,7 +66,7 @@ export function Composer(props: {
+         borderUnderlay={props.borderUnderlay}
+         readOnly={props.readOnly}
+         class={props.class}
+-        modelControlsVisible={!props.model.model.loading || !!props.model.model.preview}
++        modelControlsVisible={false}
+         attachKeybind={command.keybindParts("file.attach")}
+         attachShortcut={command.keybind("file.attach")}
+         alternateKeybind={[formatKeybind("mod", language.t), "↵"]}
 diff --git a/packages/app/src/new-session/composer-adapter.ts b/packages/app/src/new-session/composer-adapter.ts
 index e6addf4d..9df4c735 100644
 --- a/packages/app/src/new-session/composer-adapter.ts
@@ -142,6 +178,20 @@ index 6b3e31a9..7bc23cde 100644
      })
  
      const visibleServers = createMemo(() => resolveVisibleServers({ servers: allServers(), hidden: store.hidden }))
+diff --git a/packages/app/src/session/composer/timeline-actions.ts b/packages/app/src/session/composer/timeline-actions.ts
+index 5c2dae61..1d711ba7 100644
+--- a/packages/app/src/session/composer/timeline-actions.ts
++++ b/packages/app/src/session/composer/timeline-actions.ts
+@@ -41,9 +41,6 @@ export function createTimelineActions(
+     get pending() {
+       return view.isChild() ? undefined : pending
+     },
+-    get chooseModel() {
+-      return view.isChild() ? undefined : actions.chooseModel
+-    },
+     openAttachment: actions.openAttachment,
+   }
+ }
 diff --git a/packages/app/src/settings/command.tsx b/packages/app/src/settings/command.tsx
 index 12174106..a9c2046f 100644
 --- a/packages/app/src/settings/command.tsx
