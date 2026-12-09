@@ -1,4 +1,12 @@
 {
+  "operations": {
+    "workflows": "Yayımlanmış iş akışları",
+    "workflowHelp": "Çalıştırmak veya geçmişini incelemek için bir iş akışı seçin.",
+    "noWorkflows": "Yayımlanmış iş akışı bulunmuyor.",
+    "searchKnowledge": "Bilgi ara",
+    "noKnowledge": "Aranabilecek bilgi tabanı bulunmuyor.",
+    "noAccess": "Bu sayfaya erişiminiz yok."
+  },
   "sharedAttribution": {
     "madeWith": "<name>AgenticOS</name> ile oluşturuldu",
     "cta": "Kendi AgenticOS’unuzu çalıştırın",
@@ -3941,6 +3949,11 @@
       }
     },
     "settings": {
+      "agentWorkflowSetup": "Ajan ve iş akışı yapılandırması",
+      "knowledgeAndData": "Bilgi ve veri",
+      "searchSettings": "Ayarlarda ara",
+      "noMatchingSettings": "Aramanızla eşleşen ayar bulunamadı.",
+      "workspaceSettingsUnavailable": "Bazı çalışma alanı ayarları yüklenemedi.",
       "accountDeleted": "Hesap silindi",
       "admin": "Dağıtım yöneticisi · ",
       "agentActivity": "Agent etkinliği",

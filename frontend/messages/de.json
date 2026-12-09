@@ -1,4 +1,12 @@
 {
+  "operations": {
+    "workflows": "Veröffentlichte Workflows",
+    "workflowHelp": "Wähle einen Workflow, um ihn zu starten oder seinen Verlauf anzusehen.",
+    "noWorkflows": "Keine veröffentlichten Workflows verfügbar.",
+    "searchKnowledge": "Wissen durchsuchen",
+    "noKnowledge": "Es stehen keine Wissensdatenbanken zur Suche bereit.",
+    "noAccess": "Du hast keinen Zugriff auf diese Seite."
+  },
   "sharedAttribution": {
     "madeWith": "Erstellt mit <name>AgenticOS</name>",
     "cta": "Eigenes AgenticOS betreiben",
@@ -8307,6 +8315,11 @@
       "strandedConfirm": "Ich habe sie gelöscht, Verbindung löschen"
     },
     "settings": {
+      "agentWorkflowSetup": "Agenten und Workflows einrichten",
+      "knowledgeAndData": "Wissen und Daten",
+      "searchSettings": "Einstellungen durchsuchen",
+      "noMatchingSettings": "Keine passenden Einstellungen gefunden.",
+      "workspaceSettingsUnavailable": "Einige Einstellungen des Arbeitsbereichs konnten nicht geladen werden.",
       "accountDeleted": "Konto gelöscht",
       "admin": "Deployment-Admin · ",
       "agentActivity": "Agent-Aktivität",

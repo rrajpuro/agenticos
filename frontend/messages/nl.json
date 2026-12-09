@@ -1,4 +1,12 @@
 {
+  "operations": {
+    "workflows": "Gepubliceerde workflows",
+    "workflowHelp": "Kies een workflow om deze te starten of de uitvoeringsgeschiedenis te bekijken.",
+    "noWorkflows": "Er zijn geen gepubliceerde workflows beschikbaar.",
+    "searchKnowledge": "Kennis doorzoeken",
+    "noKnowledge": "Er zijn geen kennisbanken beschikbaar om te doorzoeken.",
+    "noAccess": "Je hebt geen toegang tot deze pagina."
+  },
   "sharedAttribution": {
     "madeWith": "Gemaakt met <name>AgenticOS</name>",
     "cta": "Draai je eigen AgenticOS",
@@ -9000,6 +9008,11 @@
       "strandedConfirm": "Ik heb ze verwijderd, verwijder de koppeling"
     },
     "settings": {
+      "agentWorkflowSetup": "Agents en workflows instellen",
+      "knowledgeAndData": "Kennis en gegevens",
+      "searchSettings": "Instellingen zoeken",
+      "noMatchingSettings": "Geen instellingen gevonden voor deze zoekopdracht.",
+      "workspaceSettingsUnavailable": "Sommige werkruimte-instellingen konden niet worden geladen.",
       "accountDeleted": "Account verwijderd",
       "admin": "Installatiebeheerder · ",
       "agentActivity": "Activiteit van agents",

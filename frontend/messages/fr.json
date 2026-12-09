@@ -1,4 +1,12 @@
 {
+  "operations": {
+    "workflows": "Workflows publiés",
+    "workflowHelp": "Choisissez un workflow pour lancer une exécution ou consulter son historique.",
+    "noWorkflows": "Aucun workflow publié n’est disponible.",
+    "searchKnowledge": "Rechercher dans les connaissances",
+    "noKnowledge": "Aucune base de connaissances n’est disponible pour la recherche.",
+    "noAccess": "Vous n’avez pas accès à cette page."
+  },
   "sharedAttribution": {
     "madeWith": "Créé avec <name>AgenticOS</name>",
     "cta": "Hébergez votre propre AgenticOS",
@@ -8654,6 +8662,11 @@
       "strandedConfirm": "Je les ai supprimées, supprimer la connexion"
     },
     "settings": {
+      "agentWorkflowSetup": "Configuration des agents et des workflows",
+      "knowledgeAndData": "Connaissances et données",
+      "searchSettings": "Rechercher dans les paramètres",
+      "noMatchingSettings": "Aucun paramètre ne correspond à votre recherche.",
+      "workspaceSettingsUnavailable": "Certains paramètres de l’espace de travail n’ont pas pu être chargés.",
       "accountDeleted": "Compte supprimé",
       "admin": "Administrateur du déploiement · ",
       "agentActivity": "Activité des agents",

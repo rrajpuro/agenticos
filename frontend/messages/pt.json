@@ -1,4 +1,12 @@
 {
+  "operations": {
+    "workflows": "Fluxos de trabalho publicados",
+    "workflowHelp": "Selecione um fluxo de trabalho para iniciar uma execução ou consultar o histórico.",
+    "noWorkflows": "Nenhum fluxo de trabalho publicado está disponível.",
+    "searchKnowledge": "Pesquisar conhecimento",
+    "noKnowledge": "Nenhuma base de conhecimento está disponível para pesquisa.",
+    "noAccess": "Você não tem acesso a esta página."
+  },
   "sharedAttribution": {
     "madeWith": "Feito com <name>AgenticOS</name>",
     "cta": "Execute seu próprio AgenticOS",
@@ -9000,6 +9008,11 @@
       "strandedConfirm": "Eu as excluí, excluir a conexão"
     },
     "settings": {
+      "agentWorkflowSetup": "Configuração de agentes e fluxos de trabalho",
+      "knowledgeAndData": "Conhecimento e dados",
+      "searchSettings": "Pesquisar configurações",
+      "noMatchingSettings": "Nenhuma configuração corresponde à pesquisa.",
+      "workspaceSettingsUnavailable": "Não foi possível carregar algumas configurações do espaço de trabalho.",
       "accountDeleted": "Conta excluída",
       "admin": "Administrador da implantação · ",
       "agentActivity": "Atividade do agente",

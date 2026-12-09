@@ -16,14 +16,8 @@ import type { PageTab } from "@/components/dashboard/page-tabs";
 import { ROUTES } from "@/lib/constants";
 
 /**
- * The tabs, and the whole of what `/settings/` holds.
- *
- * `/settings/` is *your* configuration: your profile, your account, your
- * notifications, your slash commands, and the MCP connections that carry your
- * credentials. Anything the organization owns - the provider keys it runs on,
- * the MCP servers its agents are built on - is a primary destination in the
- * sidebar and lives at the top level, so no page is claimed by two navigations
- * at once.
+ * The personal pages indexed by the Settings hub and its personal tab bar.
+ * Workspace and deployment configuration retain their own routes.
  *
  * Hence "Your connections" rather than "Integrations". The word that has to
  * appear in the label is the owner: the sidebar has an MCP page too, and until

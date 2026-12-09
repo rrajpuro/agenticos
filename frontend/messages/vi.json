@@ -1,4 +1,12 @@
 {
+  "operations": {
+    "workflows": "Quy trình đã xuất bản",
+    "workflowHelp": "Chọn một quy trình để chạy hoặc xem lịch sử chạy.",
+    "noWorkflows": "Không có quy trình đã xuất bản nào.",
+    "searchKnowledge": "Tìm kiếm kiến thức",
+    "noKnowledge": "Không có cơ sở kiến thức nào để tìm kiếm.",
+    "noAccess": "Bạn không có quyền truy cập trang này."
+  },
   "sharedAttribution": {
     "madeWith": "Được tạo bằng <name>AgenticOS</name>",
     "cta": "Chạy AgenticOS của riêng bạn",
@@ -9077,6 +9085,11 @@
       "strandedConfirm": "Tôi đã xoá chúng, hãy xoá kết nối"
     },
     "settings": {
+      "agentWorkflowSetup": "Thiết lập tác nhân và quy trình làm việc",
+      "knowledgeAndData": "Kiến thức và dữ liệu",
+      "searchSettings": "Tìm trong phần cài đặt",
+      "noMatchingSettings": "Không có cài đặt nào khớp với nội dung tìm kiếm.",
+      "workspaceSettingsUnavailable": "Không thể tải một số cài đặt của không gian làm việc.",
       "accountDeleted": "Đã xoá tài khoản",
       "admin": "Quản trị · ",
       "agentActivity": "Hoạt động của agent",

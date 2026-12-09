@@ -1,4 +1,12 @@
 {
+  "operations": {
+    "workflows": "Опубліковані робочі процеси",
+    "workflowHelp": "Виберіть робочий процес, щоб запустити його або переглянути історію запусків.",
+    "noWorkflows": "Немає доступних опублікованих робочих процесів.",
+    "searchKnowledge": "Пошук у базах знань",
+    "noKnowledge": "Немає доступних баз знань для пошуку.",
+    "noAccess": "У вас немає доступу до цієї сторінки."
+  },
   "sharedAttribution": {
     "madeWith": "Створено з <name>AgenticOS</name>",
     "cta": "Запустіть власний AgenticOS",
@@ -8858,6 +8866,11 @@
       "strandedConfirm": "Я видалив їх, видалив зв’язок."
     },
     "settings": {
+      "agentWorkflowSetup": "Налаштування агентів і робочих процесів",
+      "knowledgeAndData": "Знання та дані",
+      "searchSettings": "Пошук у налаштуваннях",
+      "noMatchingSettings": "За вашим запитом налаштувань не знайдено.",
+      "workspaceSettingsUnavailable": "Не вдалося завантажити деякі налаштування робочого простору.",
       "accountDeleted": "Рахунок вилучено",
       "admin": "Адміністратор розгортання · ",
       "agentActivity": "Активність агентів",

@@ -44,7 +44,7 @@ function tabSegment(href: string): string | null {
 describe("the settings tab row", () => {
   it("leads to every page under /settings", () => {
     // The reported bug. `/settings/page.tsx` is not in this list: it is the
-    // section index, and it redirects to the first tab rather than being one.
+    // searchable directory that links into this personal tab bar.
     const tabbed = SETTINGS_TABS.flatMap((tab) => [tab.href, ...(tab.matchHrefs ?? [])])
       .map(tabSegment)
       .filter((segment): segment is string => segment !== null)

@@ -1,4 +1,12 @@
 {
+  "operations": {
+    "workflows": "Opublikowane przepływy pracy",
+    "workflowHelp": "Wybierz przepływ pracy, aby go uruchomić lub przejrzeć jego historię.",
+    "noWorkflows": "Brak dostępnych opublikowanych przepływów pracy.",
+    "searchKnowledge": "Przeszukaj wiedzę",
+    "noKnowledge": "Brak baz wiedzy do przeszukania.",
+    "noAccess": "Nie masz dostępu do tej strony."
+  },
   "sharedAttribution": {
     "madeWith": "Utworzono w <name>AgenticOS</name>",
     "cta": "Uruchom własny AgenticOS",
@@ -4065,6 +4073,11 @@
       "strandedConfirm": "Są usunięte, usuń połączenie"
     },
     "settings": {
+      "agentWorkflowSetup": "Konfiguracja agentów i przepływów pracy",
+      "knowledgeAndData": "Wiedza i dane",
+      "searchSettings": "Szukaj w ustawieniach",
+      "noMatchingSettings": "Brak ustawień pasujących do wyszukiwania.",
+      "workspaceSettingsUnavailable": "Nie udało się wczytać niektórych ustawień obszaru roboczego.",
       "prefWorkflowNotification": "Powiadomienia z workflow",
       "prefWorkflowNotificationTrigger": "Workflow, który widzisz, wysyła Ci wiadomość z jednego ze swoich kroków.",
       "prefWorkflowLogAlert": "Alerty z dziennika workflow",
