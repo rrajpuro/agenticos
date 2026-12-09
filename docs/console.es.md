@@ -1,5 +1,5 @@
 ---
-source_sha: "ed759912ccba"
+source_sha: "8ae99dfa7b38"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -244,7 +244,7 @@ La búsqueda de conversaciones revisa títulos y texto indexado de mensajes, inc
 
 ## Experiencia de la consola { #console-experience }
 
-Para probar el nuevo diseño de la navegación y del chat, abre **Appearance** en el menú de la cuenta y activa **Preview the new design**. También encontrarás el interruptor en **Settings → Profile → Appearance**. El cambio se aplica de inmediato y se guarda en este navegador. Desactívalo para volver al diseño clásico.
+La barra lateral clásica aparece de forma predeterminada. Para organizar la navegación en torno al trabajo diario, abre **Appearance** en el menú de la cuenta y activa **Preview the new design**. También encontrarás el interruptor en **Settings → Profile → Appearance**. El navegador recuerda tu elección al recargar la página. Desactiva la vista previa para recuperar la barra lateral y el diseño del chat clásicos.
 
 Los administradores de la instalación eligen la disponibilidad en **menú de cuenta → Admin → Deployment → Identity**. Los administradores de la organización establecen valores iniciales en sus **AI & services**. Cada miembro puede cambiarlos en **Ajustes → Perfil**, solo para el espacio actual. **Vista previa de la bandeja**, **Sugerencias de mensajes**, **Saludo** e **Indicaciones de funciones** son independientes. Un elemento desactivado para toda la instalación sigue sin estar disponible; los miembros sí pueden cambiar los valores predeterminados de su organización. El tema, el estilo y el idioma siguen siendo de toda la cuenta.
 
@@ -1289,7 +1289,11 @@ cuentan solo los completados limpios.
 
 ## Para qué sirve cada área { #what-each-area-is-for }
 
-**Overview** (Dashboard), **Chat** e **Inbox** encabezan la barra lateral.
+Con la vista previa activada, **Inbox** reúne las aprobaciones y preguntas, **Activity** muestra el historial de ejecuciones y **Background work** muestra las tareas en curso. Abre **Workflows** para ejecutar un flujo publicado, **Apps** para usar una aplicación y **Knowledge** para buscar en tus fuentes. También puedes acceder a **Overview**, **Chat**, **Documents** y **Projects**. Tus preferencias de navegación pueden mover algunos destinos a **More**.
+
+Abre **Settings** al pie de la barra lateral o desde el menú del teléfono. Busca un destino por su nombre o abre **Agent & workflow setup** para editar un agente o flujo, **Knowledge & data** para administrar colecciones o **Connections** para configurar integraciones. El índice incluye tus ajustes personales y los ajustes de la organización y del despliegue a los que tienes acceso.
+
+En la barra lateral clásica aparecen primero **Overview** (Dashboard), **Chat** e **Inbox**.
 **Build & manage** muestra por defecto Agents, Workflows, Routines,
 [Event sources](triggers.md#reusable-event-sources) y Apps; después aparecen los Projects.
 Los selectores de fuente de rutinas y workflows también enlazan a las fuentes de

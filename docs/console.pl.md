@@ -1,5 +1,5 @@
 ---
-source_sha: "ed759912ccba"
+source_sha: "8ae99dfa7b38"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -228,7 +228,7 @@ Wyszukiwanie rozmów obejmuje tytuły i indeksowaną treść wiadomości, także
 
 ## Wygląd i zachowanie konsoli { #console-experience }
 
-Aby wypróbować nową nawigację i nowy widok czatu, otwórz **Wygląd** w menu konta i włącz opcję **Wypróbuj nowy wygląd**. Przełącznik znajdziesz także w **Ustawienia → Profil → Wygląd**. Zmiana działa od razu i zapisuje się w tej przeglądarce. Wyłącz tę opcję, aby wrócić do klasycznego układu.
+Domyślnie widzisz klasyczny pasek boczny. Aby włączyć nawigację do codziennej pracy, otwórz **Wygląd** w menu konta i włącz **Wypróbuj nowy wygląd**. Przełącznik jest też w **Ustawienia → Profil → Wygląd**. Ta przeglądarka pamięta wybór po odświeżeniu strony. Wyłączenie podglądu przywraca klasyczny pasek boczny i układ czatu.
 
 Administrator instalacji wybiera dostępność w **menu konta → Administracja → Instalacja → Wygląd i nazwa**. Administrator organizacji ustawia wartości początkowe w jej ustawieniach **AI i usługi**. Każdy członek może je zmienić w **Ustawienia → Profil**, tylko dla bieżącego obszaru roboczego. **Podgląd skrzynki**, **Propozycje wiadomości**, **Powitanie** i **Podpowiedzi funkcji** są niezależne. Element wyłączony dla instalacji pozostaje niedostępny; członek może natomiast zmienić ustawienie domyślne organizacji. Motyw, styl i język nadal dotyczą całego konta.
 
@@ -1239,7 +1239,11 @@ ukończenia.
 
 ## Do czego służy każdy obszar { #what-each-area-is-for }
 
-**Overview** (Dashboard), **Chat** i **Inbox** są na początku sidebara.
+Po włączeniu podglądu **Inbox** zawiera prośby o zatwierdzenie i pytania, **Aktywność** pokazuje historię uruchomień, a **Praca w tle** prowadzi do trwających zadań. W sekcji **Workflow** uruchomisz opublikowany przepływ, w sekcji **Aplikacje** otworzysz aplikację, a w sekcji **Wiedza** znajdziesz informacje w swoich źródłach. Dostępne są też **Przegląd**, **Czat**, **Dokumenty** i **Projekty**. Osobisty wybór nawigacji może przenieść część pozycji do menu **Więcej**.
+
+Otwórz **Ustawienia** u dołu paska bocznego lub w menu na telefonie. Wyszukaj pozycję po nazwie lub otwórz **Konfiguracja agentów i przepływów pracy**, aby edytować agenta lub przepływ. Sekcja **Wiedza i dane** służy do zarządzania kolekcjami, a **Połączenia** do konfigurowania integracji. Spis zawiera też ustawienia osobiste i dostępne dla Ciebie ustawienia organizacji oraz wdrożenia.
+
+Na początku klasycznego paska bocznego są **Overview** (Dashboard), **Chat** i **Inbox**.
 **Build & manage** domyślnie pokazuje Agents, Workflows, Routines,
 [Źródła zdarzeń](triggers.md#reusable-event-sources) i Apps; następne są Projects.
 Do źródeł zdarzeń prowadzą też selektory źródeł w rutynach i workflow. Nadal

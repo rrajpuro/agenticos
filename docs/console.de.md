@@ -1,5 +1,5 @@
 ---
-source_sha: "ed759912ccba"
+source_sha: "8ae99dfa7b38"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -232,7 +232,7 @@ Die Gesprächssuche durchsucht Titel und indexierte Nachrichtentexte, einschlie�
 
 ## Konsolenerlebnis { #console-experience }
 
-Um die neue Navigation und den neuen Chat auszuprobieren, öffne **Darstellung** im Kontomenü und aktiviere **Neues Design ausprobieren**. Den Schalter findest du auch unter **Einstellungen → Profil → Darstellung**. Die Auswahl gilt sofort und wird in diesem Browser gespeichert. Schalte die Vorschau aus, um zum klassischen Layout zurückzukehren.
+Standardmäßig erscheint die klassische Seitenleiste. Wenn du die Navigation auf deine tägliche Arbeit ausrichten möchtest, öffne **Darstellung** im Kontomenü und aktiviere **Neues Design ausprobieren**. Den Schalter findest du auch unter **Einstellungen → Profil → Darstellung**. Dieser Browser merkt sich die Wahl, auch beim Neuladen. Schalte die Vorschau aus, um die klassische Seitenleiste und das klassische Chatlayout wiederherzustellen.
 
 Installationsadministratoren bestimmen die Verfügbarkeit unter **Kontomenü → Admin → Deployment → Identität**. Organisationsadministratoren legen Anfangsvorgaben in den **KI & Dienste** ihrer Organisation fest. Mitglieder können diese unter **Einstellungen → Profil** für den aktuellen Arbeitsbereich ändern. **Posteingangsvorschau**, **Nachrichtenvorschläge**, **Begrüßung** und **Funktionshinweise** sind unabhängig. Ein installationsweit deaktiviertes Element bleibt unverfügbar; Organisationsvorgaben können Mitglieder überschreiben. Theme, Stil und Sprache gelten weiterhin kontoweit.
 
@@ -1318,7 +1318,11 @@ zählen nur saubere Abschlüsse.
 
 ## Wofür jeder Bereich da ist { #what-each-area-is-for }
 
-**Overview** (Dashboard), **Chat** und **Inbox** stehen oben in der Seitenleiste.
+Mit eingeschalteter Vorschau findest du Genehmigungen und Fragen im **Posteingang**, den Laufverlauf unter **Aktivität** und laufende Aufgaben unter **Arbeit im Hintergrund**. Unter **Workflows** startest du veröffentlichte Workflows, unter **Apps** öffnest du eine App und unter **Wissen** suchst du in deinen Quellen. Hinzu kommen **Überblick**, **Chat**, **Dokumente** und **Projekte**. Je nach persönlicher Navigationsauswahl findest du einzelne Ziele unter **Mehr**.
+
+Öffne **Einstellungen** unten in der Seitenleiste oder im Menü auf dem Smartphone. Suche nach dem Namen eines Ziels oder öffne **Agenten und Workflows einrichten**, um einen Agenten oder Workflow zu bearbeiten. Unter **Wissen und Daten** verwaltest du Sammlungen und unter **Verbindungen** richtest du Integrationen ein. Die Übersicht enthält auch deine persönlichen Einstellungen und die für dich verfügbaren Organisations- und Bereitstellungseinstellungen.
+
+In der klassischen Seitenleiste stehen **Overview** (Dashboard), **Chat** und **Inbox** oben.
 **Build & manage** zeigt standardmäßig Agents, Workflows, Routines,
 [Ereignisquellen](triggers.md#reusable-event-sources) und Apps; danach folgen Projects.
 Die Quellenauswahl von Routinen und Workflows verlinkt ebenfalls auf die

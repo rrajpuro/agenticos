@@ -218,7 +218,7 @@ Conversation search checks both titles and indexed message text, including archi
 
 ## Console experience { #console-experience }
 
-To try the redesigned navigation and chat, open **Appearance** in the account menu and turn on **Preview the new design**. You can also find the switch under **Settings → Profile → Appearance**. The choice applies immediately and is saved in this browser. Turn it off to return to the classic layout.
+The classic sidebar is the default. To organize the sidebar around daily work, open **Appearance** in the account menu and turn on **Preview the new design**. The switch is also under **Settings → Profile → Appearance**. The choice stays in this browser after a reload. Turn it off to restore the classic sidebar and chat layout.
 
 Deployment administrators choose availability in **account menu → Admin → Deployment → Identity**. Organization administrators set starting defaults in the organization’s **AI & services** settings. Each member can override those defaults in **Settings → Profile**, for the current workspace only. **Inbox preview**, **Prompt suggestions**, **Welcome greeting** and **Feature hints** are independent choices. A deployment-disabled element stays unavailable; a member can override an organization default. Theme, style and language remain account-wide.
 
@@ -1215,7 +1215,11 @@ count clean completions only.
 
 ## What each area is for
 
-**Overview** (Dashboard), **Chat** and **Inbox** lead the sidebar. **Build & manage**
+With **Preview the new design** on, use **Inbox** for approvals and questions, **Activity** for run history and **Background work** for tasks in progress. Open **Workflows** to run a published workflow, **Apps** to use an app and **Knowledge** to search your sources. **Overview**, **Chat**, **Documents** and **Projects** are also available. Personal navigation choices can move daily destinations under **More**.
+
+Open **Settings** at the foot of the sidebar or from the phone menu. Search for a destination by name, or open **Agent & workflow setup** to edit an agent or workflow, **Knowledge & data** to manage collections, or **Connections** to configure integrations. The index includes your personal settings and the organization and deployment settings available to you.
+
+In the classic sidebar, **Overview** (Dashboard), **Chat** and **Inbox** appear first. **Build & manage**
 keeps Agents, Workflows, Routines, [Event sources](triggers.md#reusable-event-sources)
 and Apps visible by default; Projects follow. Event sources is also linked from
 routine and workflow source pickers. Explicit organization-role and personal
