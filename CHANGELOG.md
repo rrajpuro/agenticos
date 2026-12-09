@@ -21,7 +21,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
-- Deployments can offer the OpenCode web frontend for AgenticOS chat. Turn on **Use the OpenCode frontend** under **Appearance** in the account menu. Chat keeps your workspace and conversation, and **Settings** opens the existing console. Choose **Return to Classic** to switch back.
+- Deployments can offer a new chat interface that uses their configured name and branding. Turn on **Use the new frontend** under **Appearance** in the account menu. Chat keeps your workspace and conversation, and **Settings** opens the existing console. Choose **Return to Classic** to switch back.
 
 ### Changed
 

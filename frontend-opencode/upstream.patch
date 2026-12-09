@@ -1,16 +1,30 @@
 diff --git a/packages/app/index.html b/packages/app/index.html
-index c9c930ac..af10246c 100644
+index c9c930ac..89a9a233 100644
 --- a/packages/app/index.html
 +++ b/packages/app/index.html
-@@ -7,7 +7,7 @@
+@@ -7,16 +7,16 @@
        content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover"
      />
      <!-- data-sm lets the MetaProvider replace this pre-load title with the app's <Title> tags. -->
 -    <title data-sm>OpenCode</title>
+-    <link rel="icon" type="image/x-icon" href="%OPENCODE_FAVICON%" />
+-    <link rel="apple-touch-icon" sizes="180x180" href="%OPENCODE_APPLE_TOUCH_ICON%" />
+-    <link rel="manifest" href="%BASE_URL%site.webmanifest" crossorigin="use-credentials" />
 +    <title data-sm>AgenticOS</title>
-     <link rel="icon" type="image/x-icon" href="%OPENCODE_FAVICON%" />
-     <link rel="apple-touch-icon" sizes="180x180" href="%OPENCODE_APPLE_TOUCH_ICON%" />
-     <link rel="manifest" href="%BASE_URL%site.webmanifest" crossorigin="use-credentials" />
++    <link rel="icon" href="/icon" />
++    <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon" />
++    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+     <meta name="theme-color" content="#fafafa" />
+     <meta name="mobile-web-app-capable" content="yes" />
+     <meta name="apple-mobile-web-app-capable" content="yes" />
+     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+-    <meta property="og:image" content="/social-share.png" />
+-    <meta property="twitter:image" content="%BASE_URL%social-share.png" />
++    <meta property="og:image" content="/opengraph-image" />
++    <meta property="twitter:image" content="/opengraph-image" />
+     <script id="oc-theme-preload-script" src="/oc-theme-preload.js"></script>
+   </head>
+   <body
 @@ -24,6 +24,6 @@
    >
      <noscript>You need to enable JavaScript to run this app.</noscript>
@@ -20,15 +34,20 @@ index c9c930ac..af10246c 100644
    </body>
  </html>
 diff --git a/packages/app/src/app.tsx b/packages/app/src/app.tsx
-index 4af7e15e..4175da73 100644
+index 4af7e15e..413103ad 100644
 --- a/packages/app/src/app.tsx
 +++ b/packages/app/src/app.tsx
-@@ -75,7 +75,7 @@ export function AppBaseProviders(
+@@ -1,3 +1,4 @@
++import { branding } from "@/agenticos/platform-brand"
+ import "@/index.css"
+ import { VoiceProvider } from "@/voice/context"
+ import { VoiceOverlay } from "@/voice/composer"
+@@ -75,7 +76,7 @@ export function AppBaseProviders(
  
    return (
      <MetaProvider>
 -      <Title>OpenCode</Title>
-+      <Title>AgenticOS</Title>
++      <Title>{branding().appName}</Title>
        <Font />
        <ThemeProvider onThemeApplied={(mode, scheme) => props.onThemeApplied?.(mode, scheme)}>
          <LanguageProvider locale={props.locale} onNativeTranslations={props.onNativeTranslations}>
@@ -68,6 +87,24 @@ index 6ffe6d23..17587d72 100644
          attachKeybind={command.keybindParts("file.attach")}
          attachShortcut={command.keybind("file.attach")}
          alternateKeybind={[formatKeybind("mod", language.t), "↵"]}
+diff --git a/packages/app/src/home/projects/controller.tsx b/packages/app/src/home/projects/controller.tsx
+index 1dfcb764..63fd1ee5 100644
+--- a/packages/app/src/home/projects/controller.tsx
++++ b/packages/app/src/home/projects/controller.tsx
+@@ -1,3 +1,4 @@
++import { helpUrl } from "@/agenticos/branding"
+ import { useDirectoryPicker } from "@/workspaces/selection/picker"
+ import { useServerActionsController } from "@/servers/registry/controller"
+ import { useSettingsCommand } from "@/settings/command"
+@@ -53,7 +54,7 @@ export function createHomeProjectsController(home: HomeController, options?: { a
+
+   const utility: HomeProjectsUtility = {
+     settings: openSettings,
+-    help: () => platform.openExternal("https://opencode.ai/desktop-feedback"),
++    help: () => platform.openExternal(helpUrl),
+   }
+
+   if (options?.automations) utility.automations = options.automations
 diff --git a/packages/app/src/new-session/composer-adapter.ts b/packages/app/src/new-session/composer-adapter.ts
 index e6addf4d..9df4c735 100644
 --- a/packages/app/src/new-session/composer-adapter.ts
@@ -106,6 +143,113 @@ index e6addf4d..9df4c735 100644
        const settled = Promise.withResolvers<Started>()
  
        const accepted = props.start.start(
+diff --git a/packages/app/src/new-session/view.tsx b/packages/app/src/new-session/view.tsx
+index 11418fc2..32a83991 100644
+--- a/packages/app/src/new-session/view.tsx
++++ b/packages/app/src/new-session/view.tsx
+@@ -28,7 +28,6 @@ import { createProviderTip, ProviderTip } from "@/providers/connect/tip"
+ import { NEW_SESSION_CONTENT_WIDTH } from "@/new-session/layout"
+ import { Persist, persisted } from "@/runtime/persistence/storage"
+ import { Persistence } from "@/runtime/persistence/schema"
+-import { useSettings } from "@/settings/model"
+ import type { NewSessionWorkspaceController } from "./workspace/controller"
+ import {
+   CHECKOUT_PLACEHOLDER_DELAY_MS,
+@@ -38,16 +37,7 @@ import {
+   type CheckoutLabelEvent,
+ } from "./workspace/checkout-machine"
+ import { BaseBranchPicker } from "./workspace/selector"
+-import { NewSessionBrickBreaker } from "./brick-breaker"
+-import { NewSessionPinBoard } from "./pin-board"
+-import { NewSessionWordmark } from "./wordmark"
+-import {
+-  createWordmarkState,
+-  selectBrickBreaker,
+-  selectPinBoard,
+-  transitionWordmark,
+-  type WordmarkEvent,
+-} from "./wordmark-machine"
++import { PlatformWordmark } from "@/agenticos/platform-brand"
+
+ export const WorkspaceOnboardingSchema = Persistence.struct({
+   used: Schema.Boolean,
+@@ -65,19 +55,6 @@ export function NewSessionView(props: {
+     { used: false },
+   )
+
+-  const settings = useSettings()
+-
+-  const [wordmark, setWordmark] = createSignal(createWordmarkState(false))
+-  const [logo, setLogo] = createSignal<HTMLDivElement>()
+-
+-  const dispatchWordmark = (event: WordmarkEvent) =>
+-    untrack(() => {
+-      const next = transitionWordmark(wordmark(), event)
+-      setWordmark(next.state)
+-
+-      if (next.effects.some((effect) => effect.type === "focus.composer")) props.composer.restoreFocus()
+-    })
+-
+   const location = (project?: PromptProject) =>
+     props.location({
+       project,
+@@ -86,12 +63,9 @@ export function NewSessionView(props: {
+       },
+     })
+
+-  let panel!: HTMLDivElement
+-
+   return (
+     <div class="@container relative flex flex-col min-h-0 h-full flex-1">
+       <div
+-        ref={panel}
+         data-component="new-session"
+         data-focus-scope
+         class="relative isolate flex-1 min-h-0 overflow-hidden rounded-[10px] bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
+@@ -102,13 +76,7 @@ export function NewSessionView(props: {
+         />
+         <div class="absolute inset-x-0 top-[25.375%] flex justify-center px-6">
+           <div class={NEW_SESSION_CONTENT_WIDTH}>
+-            <NewSessionWordmark
+-              ref={setLogo}
+-              state={wordmark}
+-              onEvent={dispatchWordmark}
+-              play
+-              sound={settings.sounds.interfaceEnabled}
+-            />
++            <PlatformWordmark class="mx-auto w-4/5 text-[clamp(1.875rem,6cqw,3.5rem)] text-v2-text-text-base" />
+             <div class="mt-8 flex flex-col gap-3">
+               <div data-slot="new-session-composer" class="flex flex-col gap-1">
+                 <div class="relative z-10">
+@@ -133,28 +101,6 @@ export function NewSessionView(props: {
+             </div>
+           </div>
+         </div>
+-        <Show when={selectPinBoard(wordmark(), logo())}>
+-          {(board) => (
+-            <NewSessionPinBoard
+-              logo={board().logo}
+-              sound={settings.sounds.interfaceEnabled}
+-              entrance={board().entrance}
+-              closing={board().closing}
+-              ref={(handle) => dispatchWordmark({ type: "board.mounted", board: handle })}
+-            />
+-          )}
+-        </Show>
+-        <Show when={selectBrickBreaker(wordmark())}>
+-          {(game) => (
+-            <NewSessionBrickBreaker
+-              panel={panel}
+-              board={game().board}
+-              ball={game().ball}
+-              sound={settings.sounds.interfaceEnabled}
+-              onDone={() => dispatchWordmark({ type: "game.done" })}
+-            />
+-          )}
+-        </Show>
+         <NewSessionTips selection={props.composer.model.selection} onDone={props.composer.restoreFocus} />
+       </div>
+     </div>
 diff --git a/packages/app/src/runtime/persistence/drafts.ts b/packages/app/src/runtime/persistence/drafts.ts
 index b98acd5f..b4f69674 100644
 --- a/packages/app/src/runtime/persistence/drafts.ts
@@ -142,6 +286,24 @@ index 76d056c0..1ad959f3 100644
  
    return {
      getItem: (key) => {
+diff --git a/packages/app/src/runtime/platform/web.ts b/packages/app/src/runtime/platform/web.ts
+index 562e7fd5..1b5f00dd 100644
+--- a/packages/app/src/runtime/platform/web.ts
++++ b/packages/app/src/runtime/platform/web.ts
+@@ -1,3 +1,4 @@
++import { branding } from "@/agenticos/platform-brand"
+ import { createBrowserDraftStore } from "@/runtime/persistence/drafts"
+ import { basePath } from "./base-path"
+ import type { Platform } from "./platform"
+@@ -40,7 +41,7 @@ export function createWebPlatform(version: string) {
+
+       const notification = new Notification(title, {
+         body: description ?? "",
+-        icon: "https://opencode.ai/favicon-96x96-v3.png",
++        icon: branding().faviconUrl,
+       })
+
+       notification.onclick = () => {
 diff --git a/packages/app/src/runtime/plugin/builtins.ts b/packages/app/src/runtime/plugin/builtins.ts
 index f520f37c..efb724ad 100644
 --- a/packages/app/src/runtime/plugin/builtins.ts
@@ -165,6 +327,28 @@ index f520f37c..efb724ad 100644
 -
 -    if (next) window.dispatchEvent(new CustomEvent(BUILTINS_UPDATED, { detail: next }))
 -  })
+diff --git a/packages/app/src/runtime/plugin/side-region.tsx b/packages/app/src/runtime/plugin/side-region.tsx
+index 10bd2538..3e2d7cb9 100644
+--- a/packages/app/src/runtime/plugin/side-region.tsx
++++ b/packages/app/src/runtime/plugin/side-region.tsx
+@@ -7,7 +7,7 @@ import { Tabs } from "@opencode/ui/tabs"
+ import { IconButton } from "@opencode/ui/icon-button"
+ import { Icon } from "@opencode/ui/icon"
+ import { ResizeHandle } from "@opencode/ui/resize-handle"
+-import { Mark } from "@opencode/ui/logo"
++import { branding } from "@/agenticos/platform-brand"
+ import { Keybind } from "@opencode/ui/keybind"
+ import { Tooltip } from "@opencode/ui/tooltip"
+ import { Menu } from "@opencode/ui/menu"
+@@ -445,7 +445,7 @@ export function PaneTabs(props: {
+               fallback={
+                 <div class="relative pt-2 flex-1 min-h-0 overflow-hidden">
+                   <div class="h-full px-6 pb-42 -mt-4 flex flex-col items-center justify-center text-center gap-6">
+-                    <Mark class="w-14 opacity-10" />
++                    <img src={branding().logoUrl} alt="" class="size-14 object-contain opacity-30" />
+                     <div class="text-14-regular text-text-weak max-w-56">{language.t("session.files.selectToOpen")}</div>
+                   </div>
+                 </div>
 diff --git a/packages/app/src/runtime/server/registry.tsx b/packages/app/src/runtime/server/registry.tsx
 index 6b3e31a9..7bc23cde 100644
 --- a/packages/app/src/runtime/server/registry.tsx
@@ -178,6 +362,30 @@ index 6b3e31a9..7bc23cde 100644
      })
  
      const visibleServers = createMemo(() => resolveVisibleServers({ servers: allServers(), hidden: store.hidden }))
+diff --git a/packages/app/src/servers/connect/screen.tsx b/packages/app/src/servers/connect/screen.tsx
+index 9a0968a5..25d6f4f2 100644
+--- a/packages/app/src/servers/connect/screen.tsx
++++ b/packages/app/src/servers/connect/screen.tsx
+@@ -1,7 +1,7 @@
+ import { lazy, Show, Suspense, type Component, type ComponentProps } from "solid-js"
+ import { Button } from "@opencode/ui/button"
+ import { TextInput } from "@opencode/ui/text-input"
+-import { Wordmark } from "@opencode/ui/wordmark"
++import { PlatformWordmark } from "@/agenticos/platform-brand"
+ import { useLanguage } from "@/runtime/i18n/language"
+ import { createServerConnectController } from "./controller"
+ import { ConnectMethodSwitch } from "./method"
+@@ -29,9 +29,7 @@ export function ConnectServerForm(props: {
+   return (
+     <main data-component="connect-server" aria-labelledby="server-connect-title">
+       <div class="server-connect-content">
+-        <div class="server-connect-brand" role="img" aria-label="OpenCode">
+-          <Wordmark />
+-        </div>
++        <PlatformWordmark class="text-2xl text-v2-text-text-base" />
+         <header>
+           <h1 id="server-connect-title">{language.t("server.connect.title")}</h1>
+           <p>
 diff --git a/packages/app/src/session/composer/timeline-actions.ts b/packages/app/src/session/composer/timeline-actions.ts
 index 5c2dae61..1d711ba7 100644
 --- a/packages/app/src/session/composer/timeline-actions.ts
@@ -191,6 +399,24 @@ index 5c2dae61..1d711ba7 100644
 -    },
      openAttachment: actions.openAttachment,
    }
+ }
+diff --git a/packages/app/src/session/route.tsx b/packages/app/src/session/route.tsx
+index 99fbce27..f8ed2392 100644
+--- a/packages/app/src/session/route.tsx
++++ b/packages/app/src/session/route.tsx
+@@ -1,3 +1,4 @@
++import { branding } from "@/agenticos/platform-brand"
+ import { ErrorBoundary, createEffect, createMemo, Match, on, Show, Switch, type ParentProps } from "solid-js"
+ import { Title } from "@solidjs/meta"
+ import { useParams } from "@solidjs/router"
+@@ -291,7 +292,7 @@ function SessionDocumentTitle(props: { title: () => string | undefined }) {
+   // Keyed: <Title> reads its text inside a meta effect, which would hit a stale Show accessor once the session is deleted.
+   return (
+     <Show when={props.title()} keyed>
+-      {(value) => <Title>{`${value} · OpenCode`}</Title>}
++      {(value) => <Title>{`${value} · ${branding().appName}`}</Title>}
+     </Show>
+   )
  }
 diff --git a/packages/app/src/settings/command.tsx b/packages/app/src/settings/command.tsx
 index 12174106..a9c2046f 100644
@@ -228,6 +454,57 @@ index 6e08f9f2..b9ffb036 100644
    keybinds: {},
    permissions: { autoApprove: false, autoApproveProjects: {} },
    workspaces: { defaultDestination: "last-used", lastUsed: {} },
+diff --git a/packages/app/src/shell/errors/error.tsx b/packages/app/src/shell/errors/error.tsx
+index 176b01cb..9d1a6e99 100644
+--- a/packages/app/src/shell/errors/error.tsx
++++ b/packages/app/src/shell/errors/error.tsx
+@@ -1,6 +1,7 @@
+ import { TextField } from "@opencode/ui/text-field"
+ import type { captureException } from "@sentry/solid"
+-import { Logo } from "@opencode/ui/logo"
++import { PlatformWordmark } from "@/agenticos/platform-brand"
++import { helpUrl } from "@/agenticos/branding"
+ import { Button } from "@opencode/ui/button"
+ import { Component, createEffect, createSignal, on, onCleanup, onMount, Show, untrack } from "solid-js"
+ import { Predicate } from "effect"
+@@ -8,7 +9,6 @@ import { Updater } from "@opencode/plugin/gui/updater"
+ import { usePlatform } from "@/runtime/platform/platform"
+ import { useLanguage } from "@/runtime/i18n/language"
+ import { createIpcClients } from "@/runtime/plugin/ipc"
+-import { Icon } from "@opencode/ui/icon"
+ import { errorDescriptionKey, errorStatus } from "./description"
+ import {
+   INITIAL_ERROR_PAGE_STATE,
+@@ -405,7 +405,7 @@ export const ErrorPage: Component<ErrorPageProps> = (props) => {
+       data-tauri-drag-region
+     >
+       <div class="w-full max-w-3xl flex flex-col items-center justify-center gap-6 sm:gap-8 my-auto">
+-        <Logo class="w-48 sm:w-58.5 opacity-12 shrink-0" />
++        <PlatformWordmark class="text-2xl text-text-weak" />
+         <div class="flex flex-col items-center gap-2 text-center">
+           <h1 class="text-lg font-medium text-text-strong">
+             {language.t(status() ? "error.page.title.status" : "error.page.title")}
+@@ -492,17 +492,9 @@ export const ErrorPage: Component<ErrorPageProps> = (props) => {
+           {(message) => <p class="text-xs text-text-danger-base text-center max-w-2xl">{message()}</p>}
+         </Show>
+         <div class="flex flex-col items-center gap-2 text-xs text-center">
+-          <div class="flex flex-wrap items-center justify-center gap-1">
+-            {language.t("error.page.report.prefix")}
+-            <button
+-              type="button"
+-              class="flex items-center text-text-interactive-base gap-1"
+-              onClick={() => platform.openExternal("https://opencode.ai/desktop-feedback")}
+-            >
+-              <div>{language.t("error.page.report.discord")}</div>
+-              <Icon name="discord" class="text-text-interactive-base" />
+-            </button>
+-          </div>
++          <button type="button" class="text-text-interactive-base" onClick={() => platform.openExternal(helpUrl)}>
++            {language.t("sidebar.help")}
++          </button>
+           <Show when={platform.version}>
+             {(version) => (
+               <p class="text-xs text-text-weak">{language.t("error.page.version", { version: version() })}</p>
 diff --git a/packages/app/src/shell/project-navigation.ts b/packages/app/src/shell/project-navigation.ts
 index 133285f0..c6b2f538 100644
 --- a/packages/app/src/shell/project-navigation.ts
@@ -245,11 +522,34 @@ index 133285f0..c6b2f538 100644
    const settings = useSettings()
  
    const mobile = createMediaQuery("(max-width: 767px)")
+diff --git a/packages/app/src/shell/shell.tsx b/packages/app/src/shell/shell.tsx
+index 9949f9dc..a642b023 100644
+--- a/packages/app/src/shell/shell.tsx
++++ b/packages/app/src/shell/shell.tsx
+@@ -1,3 +1,4 @@
++import { branding } from "@/agenticos/platform-brand"
+ import { Title } from "@solidjs/meta"
+ import { createEffect, createMemo, Show, Suspense, type ParentProps } from "solid-js"
+ import { createStore } from "solid-js/store"
+@@ -94,7 +95,7 @@ function SettingsWindowShell(props: ParentProps) {
+         "--shell-bottom-inset": "8px",
+       }}
+     >
+-      <Title>{`${language.t("sidebar.settings")} · OpenCode`}</Title>
++      <Title>{`${language.t("sidebar.settings")} · ${branding().appName}`}</Title>
+       <Show when={customTitlebar()}>
+         <header
+           data-slot="settings-window-titlebar"
 diff --git a/packages/app/src/shell/titlebar/titlebar.tsx b/packages/app/src/shell/titlebar/titlebar.tsx
-index e60ef644..448dd7d3 100644
+index e60ef644..e2cc1fd3 100644
 --- a/packages/app/src/shell/titlebar/titlebar.tsx
 +++ b/packages/app/src/shell/titlebar/titlebar.tsx
-@@ -47,6 +47,7 @@ import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
+@@ -1,3 +1,4 @@
++import { helpUrl } from "@/agenticos/branding"
+ import { createEffect, createMemo, createSignal, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
+ import { Portal } from "solid-js/web"
+ import { useLocation } from "@solidjs/router"
+@@ -47,6 +48,7 @@ import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
  import { useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
  import { ActivityRing } from "@opencode/ui/activity-ring"
  import { RecentlyClosedTabsMenu } from "./recently-closed-tabs-menu"
@@ -257,7 +557,7 @@ index e60ef644..448dd7d3 100644
  import { SidebarAction, useSidebarHomeLabel } from "./sidebar-action"
  import { useSettingsCommand, useSettingsDialog } from "@/settings/command"
  import { TitlebarItems, useTitlebarItems } from "@/runtime/plugin/titlebar-items"
-@@ -383,8 +384,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+@@ -383,8 +385,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
  
              const homeLabel = useSidebarHomeLabel()
  
@@ -267,7 +567,7 @@ index e60ef644..448dd7d3 100644
  
              const homeButton = (vertical = false) => (
                <Show
-@@ -490,7 +490,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+@@ -490,7 +491,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                <Show
                  when={vertical}
                  fallback={
@@ -276,7 +576,7 @@ index e60ef644..448dd7d3 100644
                      <IconButton
                        type="button"
                        variant="ghost-muted"
-@@ -499,7 +499,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+@@ -499,7 +500,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                        icon={<Icon name="clock" />}
                        state={layout.route().type === "automations" ? "pressed" : undefined}
                        onClick={toggleAutomations}
@@ -285,7 +585,7 @@ index e60ef644..448dd7d3 100644
                        aria-pressed={layout.route().type === "automations"}
                      />
                    </Tooltip>
-@@ -508,7 +508,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+@@ -508,7 +509,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                  <SidebarAction
                    action="vertical-tabs-automations"
                    icon="clock"
@@ -294,7 +594,7 @@ index e60ef644..448dd7d3 100644
                    keybind={command.keybindParts("automations.open")}
                    pressed={layout.route().type === "automations"}
                    onClick={toggleAutomations}
-@@ -532,7 +532,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+@@ -532,7 +533,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                },
                {
                  id: "automations.open",
@@ -303,7 +603,7 @@ index e60ef644..448dd7d3 100644
                  category: language.t("command.category.view"),
                  onSelect: toggleAutomations,
                },
-@@ -876,23 +876,11 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+@@ -876,23 +877,11 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                <MobileDrawerContent>
                                  <MobileDrawerLabel class="sr-only">{language.t("titlebar.tabs")}</MobileDrawerLabel>
                                  <div data-slot="mobile-tabs-drawer" data-corvu-no-drag>
@@ -331,7 +631,16 @@ index e60ef644..448dd7d3 100644
                                    </div>
                                    <button
                                      type="button"
-@@ -1055,10 +1043,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+@@ -937,7 +926,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+                                         class="flex h-7 shrink-0 items-center gap-2 rounded-[6px] px-2 text-[13px] leading-4 text-v2-text-text-faint hover:bg-v2-background-bg-layer-02 focus-visible:-outline-offset-2"
+                                         onClick={() => {
+                                           closeMobileTabs()
+-                                          platform.openExternal("https://opencode.ai/desktop-feedback")
++                                          platform.openExternal(helpUrl)
+                                         }}
+                                       >
+                                         <Icon name="help" />
+@@ -1055,10 +1044,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                            fallback={
                                              <>
                                                {searchButton(true)}
@@ -343,6 +652,24 @@ index e60ef644..448dd7d3 100644
                                              </>
                                            }
                                          >
+diff --git a/packages/app/src/shell/titlebar/windows-menu.tsx b/packages/app/src/shell/titlebar/windows-menu.tsx
+index c5325b21..4358a66c 100644
+--- a/packages/app/src/shell/titlebar/windows-menu.tsx
++++ b/packages/app/src/shell/titlebar/windows-menu.tsx
+@@ -1,3 +1,4 @@
++import { branding } from "@/agenticos/platform-brand"
+ import { makeEventListener } from "@solid-primitives/event-listener"
+ import { For, onMount, type JSX } from "solid-js"
+ import { Menu } from "@opencode/ui/menu"
+@@ -124,7 +125,7 @@ export function WindowsAppMenu(props: {
+       <Menu.Portal>
+         <Menu.Content class="desktop-app-menu">
+           <Menu.Group>
+-            <Menu.GroupLabel class="desktop-app-menu-heading">OpenCode</Menu.GroupLabel>
++            <Menu.GroupLabel class="desktop-app-menu-heading">{branding().appName}</Menu.GroupLabel>
+             <For each={DESKTOP_MENU.filter((menu) => desktopMenuVisible(menu, "windows"))}>
+               {(menu) => (
+                 <DesktopMenuSubmenu label={language.t(menu.labelKey)}>
 diff --git a/packages/app/src/workspaces/selection/picker.tsx b/packages/app/src/workspaces/selection/picker.tsx
 index 19683259..57682e2f 100644
 --- a/packages/app/src/workspaces/selection/picker.tsx
@@ -428,20 +755,21 @@ index 19683259..57682e2f 100644
    }
  }
 diff --git a/packages/app/vite.config.ts b/packages/app/vite.config.ts
-index 7eed5fd1..8b76d86e 100644
+index 7eed5fd1..1e5eda1f 100644
 --- a/packages/app/vite.config.ts
 +++ b/packages/app/vite.config.ts
-@@ -1,9 +1,7 @@
+@@ -1,9 +1,6 @@
  import { sentryVitePlugin } from "@sentry/vite-plugin"
 -import { fileURLToPath } from "node:url"
  import { defineConfig, type Plugin, type UserConfig } from "vite"
- import desktopPlugin, { channel } from "./vite.js"
- import { icons } from "./vite.icons"
+-import desktopPlugin, { channel } from "./vite.js"
+-import { icons } from "./vite.icons"
 -import { serviceWorker } from "./vite.pwa"
++import desktopPlugin from "./vite.js"
  
  const sentry =
    process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
-@@ -39,7 +37,7 @@ const testFixtureInput = [
+@@ -39,7 +36,7 @@ const testFixtureInput = [
    "e2e/utils/windows-menu.html",
  ]
  
@@ -450,10 +778,11 @@ index 7eed5fd1..8b76d86e 100644
  
  if (process.env.VITE_OPENCODE_TEST_FIXTURES === "1") build.rolldownOptions = { input: testFixtureInput }
  
-@@ -50,7 +48,6 @@ export default defineConfig({
+@@ -49,8 +46,6 @@ export default defineConfig({
+   plugins: [
      basePath,
      desktopPlugin,
-     icons(channel),
+-    icons(channel),
 -    serviceWorker(fileURLToPath(new URL("./dist", import.meta.url))),
      sentry,
    ] as any,

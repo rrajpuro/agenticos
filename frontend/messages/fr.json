@@ -15660,8 +15660,8 @@
     "reducedMotion": "Désactivé tant que la réduction des animations est active"
   },
   "appearance": {
-    "designPreview": "Utiliser l’interface OpenCode",
-    "designPreviewHint": "Ouvre le chat dans OpenCode. Ce navigateur mémorise votre choix.",
+    "designPreview": "Utiliser la nouvelle interface",
+    "designPreviewHint": "Ouvre le chat dans la nouvelle interface. Ce navigateur mémorise votre choix.",
     "description": "Thème, style et langue suivent votre compte ; les animations restent dans ce navigateur.",
     "theme": "Thème",
     "voiceGlowHint": "Comment la zone de saisie du chat réagit à votre voix pendant la dictée",

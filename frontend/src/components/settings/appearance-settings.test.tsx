@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 describe("AppearanceSettings", () => {
-  it("opens the available OpenCode frontend with the keyboard", async () => {
+  it("opens the new frontend with the keyboard when enabled", async () => {
     const assign = vi.fn();
     const location = vi.spyOn(window, "location", "get").mockReturnValue({
       ...window.location,
@@ -44,10 +44,10 @@ describe("AppearanceSettings", () => {
           <AppearanceSettings />
         </PublicConfigProvider>,
       );
-      const toggle = screen.getByRole("switch", { name: "Use the OpenCode frontend" });
+      const toggle = screen.getByRole("switch", { name: "Use the new frontend" });
       expect(toggle).not.toBeChecked();
       expect(toggle).toHaveAccessibleDescription(
-        "Open chat in OpenCode. This browser remembers your choice.",
+        "Open chat in the new frontend. This browser remembers your choice.",
       );
       toggle.focus();
       await userEvent.keyboard("[Space]");
@@ -59,7 +59,7 @@ describe("AppearanceSettings", () => {
 
   it("only offers the alternative when the deployment serves it", () => {
     render(<AppearanceSettings />);
-    expect(screen.queryByText("Use the OpenCode frontend")).not.toBeInTheDocument();
+    expect(screen.queryByText("Use the new frontend")).not.toBeInTheDocument();
   });
 
   it("anchors its tour stop on the card", () => {

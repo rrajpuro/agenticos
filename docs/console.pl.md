@@ -1,5 +1,5 @@
 ---
-source_sha: "937285be975e"
+source_sha: "27eceb99c528"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -46,7 +46,7 @@ Gdy okno się zwęża, najpierw zwija się lista rozmów, a potem nawigacja apli
 
 /chat startuje też z nawigacją aplikacji zwiniętą do ikon, przy każdej szerokości okna, zostawiając szerokość rozmowie. Rozwinięcie jej tutaj jest zapamiętywane tylko dla czatu; inne strony zachowują własne ustawienie.
 
-Opcjonalny interfejs OpenCode otwiera czaty z aktywnej przestrzeni roboczej AgenticOS. Przełączenie interfejsu zachowuje historię otwartej rozmowy.
+Nowy interfejs czatu otwiera czaty z aktywnej przestrzeni roboczej AgenticOS. Przełączenie interfejsu zachowuje historię otwartej rozmowy.
 
 Workspace jest nieaktywny, dopóki w rozmowie nie pojawi się wiadomość; jego otwarcie nie tworzy pustej konwersacji. Potem przycisk folderu otwiera lub zamyka panel i przywraca ostatnią zakładkę. Jeśli w czacie dostępny jest Desktop, kliknięcie zrzutu z Computer use otwiera ten panel.
 
@@ -230,7 +230,7 @@ Wyszukiwanie rozmów obejmuje tytuły i indeksowaną treść wiadomości, także
 
 ## Wygląd i zachowanie konsoli { #console-experience }
 
-Domyślnie używasz interfejsu Classic. Jeśli we wdrożeniu jest dostępny OpenCode, wybierz **Wygląd** w menu konta i włącz **Używaj interfejsu OpenCode**. Ten sam przełącznik znajdziesz w **Ustawienia → Profil → Wygląd**. Przeglądarka zapamięta Twój wybór. W OpenCode wybierz **Return to Classic**, aby wrócić do poprzedniego interfejsu.
+Domyślnie używasz interfejsu Classic. Jeśli we wdrożeniu jest dostępny nowy interfejs czatu, wybierz **Wygląd** w menu konta i włącz **Używaj nowego interfejsu**. Ten sam przełącznik znajdziesz w **Ustawienia → Profil → Wygląd**. Przeglądarka zapamięta Twój wybór. W nowym interfejsie wybierz **Return to Classic**, aby wrócić do poprzedniego interfejsu.
 
 Administrator instalacji wybiera dostępność w **menu konta → Administracja → Instalacja → Wygląd i nazwa**. Administrator organizacji ustawia wartości początkowe w jej ustawieniach **AI i usługi**. Każdy członek może je zmienić w **Ustawienia → Profil**, tylko dla bieżącego obszaru roboczego. **Podgląd skrzynki**, **Propozycje wiadomości**, **Powitanie** i **Podpowiedzi funkcji** są niezależne. Element wyłączony dla instalacji pozostaje niedostępny; członek może natomiast zmienić ustawienie domyślne organizacji. Motyw, styl i język nadal dotyczą całego konta.
 
@@ -1241,9 +1241,9 @@ ukończenia.
 
 ## Do czego służy każdy obszar { #what-each-area-is-for }
 
-OpenCode korzysta z bieżącej sesji AgenticOS. **Inbox** i **Ustawienia** otwierają się w konsoli AgenticOS. Wybierz tam **Czat**, aby wrócić do OpenCode.
+Nowy interfejs czatu korzysta z bieżącej sesji AgenticOS. **Inbox** i **Ustawienia** otwierają się w konsoli AgenticOS. Wybierz tam **Czat**, aby wrócić do nowego interfejsu czatu.
 
-Otwórz **Ustawienia** w OpenCode. W sekcji **Konfiguracja agentów i przepływów pracy** możesz uruchomić opublikowany przepływ pracy. Jeśli masz tylko uprawnienia do odczytu, wybierz **Opublikowane przepływy pracy**, aby je przeglądać. Pozycja **Workflow** otwiera listę przepływów do edycji. W sekcji **Wiedza i dane** wybierz **Przeszukaj wiedzę**, aby wyszukać informacje w źródłach, lub **Dokumenty**, aby otworzyć pliki. Możesz też wyszukać pozycję ustawień po nazwie. Spis zawiera też ustawienia osobiste i dostępne dla Ciebie ustawienia organizacji oraz wdrożenia.
+Otwórz **Ustawienia** na pasku bocznym czatu. W sekcji **Konfiguracja agentów i przepływów pracy** możesz uruchomić opublikowany przepływ pracy. Jeśli masz tylko uprawnienia do odczytu, wybierz **Opublikowane przepływy pracy**, aby je przeglądać. Pozycja **Workflow** otwiera listę przepływów do edycji. W sekcji **Wiedza i dane** wybierz **Przeszukaj wiedzę**, aby wyszukać informacje w źródłach, lub **Dokumenty**, aby otworzyć pliki. Możesz też wyszukać pozycję ustawień po nazwie. Spis zawiera też ustawienia osobiste i dostępne dla Ciebie ustawienia organizacji oraz wdrożenia.
 
 Na początku klasycznego paska bocznego są **Overview** (Dashboard), **Chat** i **Inbox**.
 **Build & manage** domyślnie pokazuje Agents, Workflows, Routines,

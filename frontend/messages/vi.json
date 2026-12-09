@@ -17075,8 +17075,8 @@
     "reducedMotion": "Tắt khi giảm chuyển động đang bật"
   },
   "appearance": {
-    "designPreview": "Dùng giao diện OpenCode",
-    "designPreviewHint": "Mở cuộc trò chuyện trong OpenCode. Trình duyệt này sẽ ghi nhớ lựa chọn của bạn.",
+    "designPreview": "Dùng giao diện mới",
+    "designPreviewHint": "Mở cuộc trò chuyện trong giao diện mới. Trình duyệt này sẽ ghi nhớ lựa chọn của bạn.",
     "description": "Chủ đề, kiểu và ngôn ngữ theo tài khoản; hiệu ứng chuyển động chỉ trong trình duyệt này.",
     "theme": "Giao diện",
     "voiceGlowHint": "Cách ô chat phản ứng với giọng nói của bạn khi đọc chính tả",

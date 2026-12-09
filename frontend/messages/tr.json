@@ -15052,8 +15052,8 @@
     "needsModel": "Henüz modeli yok; bu nedenle yanıt veremez. Agent Builder’daki Model bölümünden bir model seçin."
   },
   "appearance": {
-    "designPreview": "OpenCode arayüzünü kullan",
-    "designPreviewHint": "Sohbeti OpenCode içinde açar. Bu tarayıcı seçiminizi hatırlar.",
+    "designPreview": "Yeni arayüzü kullan",
+    "designPreviewHint": "Sohbeti yeni arayüzde açar. Bu tarayıcı seçiminizi hatırlar.",
     "description": "Tema, stil ve dil hesabınızı izler; hareket ayarı bu tarayıcıda kalır.",
     "theme": "Tema",
     "voiceGlowHint": "Dikte sırasında sohbet kutusunun sesinize nasıl tepki vereceği",

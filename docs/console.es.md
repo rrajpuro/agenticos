@@ -1,5 +1,5 @@
 ---
-source_sha: "937285be975e"
+source_sha: "27eceb99c528"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -50,7 +50,7 @@ Al estrechar la ventana, primero se contrae la lista de conversaciones y despué
 
 /chat también empieza con la navegación de la aplicación en iconos, con cualquier ancho de ventana, y deja el ancho a la conversación. Desplegarla ahí se recuerda solo para el chat; las demás páginas conservan su propio ajuste.
 
-La interfaz opcional de OpenCode abre chats del espacio de trabajo activo de AgenticOS. Al cambiar de interfaz se conserva el historial de la conversación abierta.
+La nueva interfaz de chat abre chats del espacio de trabajo activo de AgenticOS. Al cambiar de interfaz se conserva el historial de la conversación abierta.
 
 Workspace permanece desactivado hasta que la conversación contiene un mensaje; abrirlo no crea una conversación vacía. Después, el botón de carpeta abre o cierra el panel y recupera su última pestaña. Si Desktop está disponible en el chat, pulsar una captura de Computer use abre ese panel Desktop.
 
@@ -246,7 +246,7 @@ La búsqueda de conversaciones revisa títulos y texto indexado de mensajes, inc
 
 ## Experiencia de la consola { #console-experience }
 
-Classic es la interfaz predeterminada. Si tu despliegue ofrece OpenCode, abre **Appearance** en el menú de tu cuenta y activa **Use the OpenCode frontend**. También encontrarás el interruptor en **Settings → Profile → Appearance**. El navegador recuerda tu elección. Selecciona **Return to Classic** en OpenCode para volver a la interfaz clásica.
+Classic es la interfaz predeterminada. Si tu despliegue ofrece la nueva interfaz de chat, abre **Appearance** en el menú de tu cuenta y activa **Use the new frontend**. También encontrarás el interruptor en **Settings → Profile → Appearance**. El navegador recuerda tu elección. Selecciona **Return to Classic** en la nueva interfaz para volver a la clásica.
 
 Los administradores de la instalación eligen la disponibilidad en **menú de cuenta → Admin → Deployment → Identity**. Los administradores de la organización establecen valores iniciales en sus **AI & services**. Cada miembro puede cambiarlos en **Ajustes → Perfil**, solo para el espacio actual. **Vista previa de la bandeja**, **Sugerencias de mensajes**, **Saludo** e **Indicaciones de funciones** son independientes. Un elemento desactivado para toda la instalación sigue sin estar disponible; los miembros sí pueden cambiar los valores predeterminados de su organización. El tema, el estilo y el idioma siguen siendo de toda la cuenta.
 
@@ -1291,9 +1291,9 @@ cuentan solo los completados limpios.
 
 ## Para qué sirve cada área { #what-each-area-is-for }
 
-OpenCode utiliza tu sesión de AgenticOS. **Inbox** y **Settings** se abren en la consola de AgenticOS. Elige **Chat** para volver a OpenCode.
+La nueva interfaz de chat utiliza tu sesión de AgenticOS. **Inbox** y **Settings** se abren en la consola de AgenticOS. Elige **Chat** para volver a la nueva interfaz de chat.
 
-Abre **Settings** desde OpenCode. En **Agent & workflow setup**, elige **Run workflows** para ejecutar un flujo publicado o **Published workflows** para consultar los flujos si solo tienes acceso de lectura. **Workflows** abre la lista de flujos para editar. En **Knowledge & data**, **Search knowledge** permite buscar en tus fuentes y **Documents** abre tus archivos. También puedes buscar un destino por su nombre en los ajustes. El índice incluye tus ajustes personales y los ajustes de la organización y del despliegue a los que tienes acceso.
+Abre **Settings** en la barra lateral del chat. En **Agent & workflow setup**, elige **Run workflows** para ejecutar un flujo publicado o **Published workflows** para consultar los flujos si solo tienes acceso de lectura. **Workflows** abre la lista de flujos para editar. En **Knowledge & data**, **Search knowledge** permite buscar en tus fuentes y **Documents** abre tus archivos. También puedes buscar un destino por su nombre en los ajustes. El índice incluye tus ajustes personales y los ajustes de la organización y del despliegue a los que tienes acceso.
 
 En la barra lateral clásica aparecen primero **Overview** (Dashboard), **Chat** e **Inbox**.
 **Build & manage** muestra por defecto Agents, Workflows, Routines,

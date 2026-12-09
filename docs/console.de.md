@@ -1,5 +1,5 @@
 ---
-source_sha: "937285be975e"
+source_sha: "27eceb99c528"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -48,7 +48,7 @@ Wenn das Fenster schmaler wird, klappt zuerst die Gesprächsliste ein, danach di
 
 /chat startet auch die Anwendungsnavigation als Symbole, bei jeder Fensterbreite, und überlässt die Breite dem Gespräch. Wird sie dort aufgeklappt, gilt das nur für den Chat; andere Seiten behalten ihre eigene Einstellung.
 
-Die optionale OpenCode-Oberfläche öffnet Chats aus deinem aktiven AgenticOS-Arbeitsbereich. Beim Wechsel der Oberfläche bleibt der Verlauf eines bestehenden Chats erhalten.
+Die neue Chatoberfläche öffnet Chats aus deinem aktiven AgenticOS-Arbeitsbereich. Beim Wechsel der Oberfläche bleibt der Verlauf eines bestehenden Chats erhalten.
 
 Workspace bleibt deaktiviert, bis das Gespräch eine Nachricht enthält; das Öffnen erstellt kein leeres Gespräch. Danach öffnet oder schließt die Ordnerschaltfläche das Panel und stellt den letzten Tab wieder her. Ist Desktop im Chat verfügbar, öffnet ein Klick auf einen Computer-use-Screenshot dieses Desktop-Panel.
 
@@ -234,7 +234,7 @@ Die Gesprächssuche durchsucht Titel und indexierte Nachrichtentexte, einschlie�
 
 ## Konsolenerlebnis { #console-experience }
 
-Classic ist die Standardoberfläche. Wenn deine Bereitstellung OpenCode anbietet, öffne **Darstellung** im Kontomenü und aktiviere **OpenCode-Oberfläche verwenden**. Den Schalter findest du auch unter **Einstellungen → Profil → Darstellung**. Dieser Browser merkt sich die Wahl. Mit **Return to Classic** wechselst du in OpenCode zurück.
+Classic ist die Standardoberfläche. Wenn deine Bereitstellung die neue Chatoberfläche anbietet, öffne **Darstellung** im Kontomenü und aktiviere **Neue Oberfläche verwenden**. Den Schalter findest du auch unter **Einstellungen → Profil → Darstellung**. Dieser Browser merkt sich die Wahl. Mit **Return to Classic** wechselst du zur klassischen Oberfläche zurück.
 
 Installationsadministratoren bestimmen die Verfügbarkeit unter **Kontomenü → Admin → Deployment → Identität**. Organisationsadministratoren legen Anfangsvorgaben in den **KI & Dienste** ihrer Organisation fest. Mitglieder können diese unter **Einstellungen → Profil** für den aktuellen Arbeitsbereich ändern. **Posteingangsvorschau**, **Nachrichtenvorschläge**, **Begrüßung** und **Funktionshinweise** sind unabhängig. Ein installationsweit deaktiviertes Element bleibt unverfügbar; Organisationsvorgaben können Mitglieder überschreiben. Theme, Stil und Sprache gelten weiterhin kontoweit.
 
@@ -1320,9 +1320,9 @@ zählen nur saubere Abschlüsse.
 
 ## Wofür jeder Bereich da ist { #what-each-area-is-for }
 
-OpenCode verwendet deine bestehende AgenticOS-Anmeldung. **Posteingang** und **Einstellungen** öffnen sich in der AgenticOS-Konsole. Über **Chat** kehrst du von dort zu OpenCode zurück.
+Die neue Chatoberfläche verwendet deine bestehende AgenticOS-Anmeldung. **Posteingang** und **Einstellungen** öffnen sich in der AgenticOS-Konsole. Über **Chat** kehrst du von dort zur neuen Chatoberfläche zurück.
 
-Öffne **Einstellungen** in OpenCode. Unter **Agenten und Workflows einrichten** kannst du veröffentlichte Workflows starten. Mit reinem Lesezugriff öffnest du dort **Veröffentlichte Workflows**. **Workflows** führt zur Liste für die Bearbeitung. Unter **Wissen und Daten** findest du **Wissen durchsuchen** für die Suche in deinen Quellen und **Dokumente** für deine Dateien. Du kannst in den Einstellungen auch nach dem Namen eines Ziels suchen. Die Übersicht enthält auch deine persönlichen Einstellungen und die für dich verfügbaren Organisations- und Bereitstellungseinstellungen.
+Öffne **Einstellungen** in der Chat-Seitenleiste. Unter **Agenten und Workflows einrichten** kannst du veröffentlichte Workflows starten. Mit reinem Lesezugriff öffnest du dort **Veröffentlichte Workflows**. **Workflows** führt zur Liste für die Bearbeitung. Unter **Wissen und Daten** findest du **Wissen durchsuchen** für die Suche in deinen Quellen und **Dokumente** für deine Dateien. Du kannst in den Einstellungen auch nach dem Namen eines Ziels suchen. Die Übersicht enthält auch deine persönlichen Einstellungen und die für dich verfügbaren Organisations- und Bereitstellungseinstellungen.
 
 In der klassischen Seitenleiste stehen **Overview** (Dashboard), **Chat** und **Inbox** oben.
 **Build & manage** zeigt standardmäßig Agents, Workflows, Routines,

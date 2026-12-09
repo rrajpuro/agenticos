@@ -63,7 +63,7 @@ describe("AppearanceMenu", () => {
         </PublicConfigProvider>,
       );
       await openSubmenu(/Appearance/);
-      const item = screen.getByRole("menuitemcheckbox", { name: "Use the OpenCode frontend" });
+      const item = screen.getByRole("menuitemcheckbox", { name: "Use the new frontend" });
       expect(item).toBeChecked();
       item.focus();
       await userEvent.keyboard("{Enter}");

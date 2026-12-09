@@ -13298,8 +13298,8 @@
     "reducedMotion": "Wyłączona, gdy animacje są ograniczone"
   },
   "appearance": {
-    "designPreview": "Używaj interfejsu OpenCode",
-    "designPreviewHint": "Otwórz czat w OpenCode. Przeglądarka zapamięta ten wybór.",
+    "designPreview": "Używaj nowego interfejsu",
+    "designPreviewHint": "Otwórz czat w nowym interfejsie. Przeglądarka zapamięta ten wybór.",
     "description": "Motyw, styl i język są zapisane na koncie; animacje dotyczą tej przeglądarki.",
     "theme": "Motyw",
     "voiceGlowHint": "Jak pole czatu reaguje na Twój głos podczas dyktowania",

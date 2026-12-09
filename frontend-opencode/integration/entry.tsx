@@ -13,6 +13,7 @@ import { stripBasePath, withBasePath } from "@/runtime/platform/base-path";
 import pkg from "../../package.json";
 import { createAgenticOSAdapter, openCodeSessionId } from "./adapter";
 import { agenticOS, bind } from "./binding";
+import { loadPlatformBranding } from "./platform-brand";
 
 function DraftHandoff(props: {
   server: ServerConnection.Key;
@@ -86,6 +87,7 @@ async function start(root: HTMLElement) {
 const root = document.getElementById("root");
 if (root && !root.dataset.opencodeMounted) {
   root.dataset.opencodeMounted = "true";
+  void loadPlatformBranding();
   void start(root).catch((error: unknown) => {
     const message = document.createElement("p");
     message.setAttribute("role", "alert");

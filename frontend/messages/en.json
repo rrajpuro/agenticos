@@ -17114,8 +17114,8 @@
     "reducedMotion": "Off while reduced motion is on"
   },
   "appearance": {
-    "designPreview": "Use the OpenCode frontend",
-    "designPreviewHint": "Open chat in OpenCode. This browser remembers your choice.",
+    "designPreview": "Use the new frontend",
+    "designPreviewHint": "Open chat in the new frontend. This browser remembers your choice.",
     "description": "Theme, style and language follow your account; motion stays in this browser.",
     "theme": "Theme",
     "voiceGlowHint": "How the chat box reacts to your voice while dictating",
