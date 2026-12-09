@@ -73,10 +73,12 @@ function NavLink({
   item,
   onNavigate,
   collapsed = false,
+  compact = false,
 }: {
   item: NavItem;
   onNavigate?: () => void;
   collapsed?: boolean;
+  compact?: boolean;
 }) {
   const pathname = usePathname();
   const t = useTranslations("nav");
@@ -92,7 +94,7 @@ function NavLink({
       // On the rail the label is the only thing naming this destination, so it
       // moves to `title` and `aria-label` rather than disappearing - a column
       // of eleven unlabelled icons is a column nobody can read.
-      title={collapsed ? label : undefined}
+      title={collapsed || compact ? label : undefined}
       aria-label={collapsed ? label : undefined}
       className={cn(
         SIDEBAR_NAV_LINK,
@@ -199,7 +201,7 @@ export function SidebarNav({
       <div data-workspace-navigation>
         <nav ref={nav} aria-label={t("primary")} data-workspace-destinations>
           {items.map((item) => (
-            <NavLink key={item.href} item={item} onNavigate={onNavigate} />
+            <NavLink key={item.href} item={item} onNavigate={onNavigate} compact />
           ))}
           <SidebarMore preview onNavigate={onNavigate} />
         </nav>

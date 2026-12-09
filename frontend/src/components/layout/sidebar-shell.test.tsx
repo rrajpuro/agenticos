@@ -227,6 +227,9 @@ it.each([
   expect(screen.getByRole("article", { name: "Finish setup" })).toBeVisible();
   expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
   act(() => useThemeStore.getState().setDesignPreview(true));
+  const shortcut = screen.getByRole("link", { name: "New chat" });
+  expect(shortcut).toHaveAttribute("title", "New chat");
+  expect(shortcut).toHaveTextContent("");
   expect(screen.queryByRole("article", { name: "Finish setup" })).toBeNull();
   const link = screen.getByRole("link", { name: "Settings" });
   expect(link).toHaveAttribute("href", "/settings");

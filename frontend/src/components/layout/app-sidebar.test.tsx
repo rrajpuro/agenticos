@@ -717,6 +717,10 @@ describe("the operations preview", () => {
       );
       expect(screen.getByRole("link", { name: "activity" })).toHaveAttribute("href", "/runs");
       expect(screen.getByRole("link", { name: "backgroundWork" })).toHaveAttribute("href", "/work");
+      expect(screen.getByRole("link", { name: "backgroundWork" })).toHaveAttribute(
+        "title",
+        "backgroundWork",
+      );
       act(() => useThemeStore.getState().setDesignPreview(false));
       for (const [name, href] of Object.entries(classicLinks)) {
         expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);

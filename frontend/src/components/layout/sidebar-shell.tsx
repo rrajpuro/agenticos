@@ -40,6 +40,7 @@ export function SidebarShell({
   const t = useTranslations("workspaceHome");
   const nav = useTranslations("nav");
   const preview = useDesignPreview();
+  const compactNewChat = collapsed || preview;
   const pathname = usePathname();
   // Groups opened past the column's height scroll under the footer; the fade
   // says so instead of half an icon peeking out above it.
@@ -61,16 +62,16 @@ export function SidebarShell({
           <Link
             href="/chat?new=workspace"
             onClick={onNavigate}
-            aria-label={collapsed ? t("newChat") : undefined}
-            title={collapsed ? t("newChat") : undefined}
+            aria-label={compactNewChat ? t("newChat") : undefined}
+            title={compactNewChat ? t("newChat") : undefined}
             className={cn(
               buttonVariants({ variant: "secondary" }),
-              collapsed ? "size-10 p-0" : "w-full justify-start gap-2.5 px-3",
+              compactNewChat ? "size-10 p-0" : "w-full justify-start gap-2.5 px-3",
             )}
             data-tour="chat-start"
           >
             <SquarePen className="size-[18px]" strokeWidth={1.75} aria-hidden />
-            {!collapsed && t("newChat")}
+            {!compactNewChat && t("newChat")}
           </Link>
         </div>
       </div>
