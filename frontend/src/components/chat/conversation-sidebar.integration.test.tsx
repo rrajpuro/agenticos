@@ -26,7 +26,8 @@ import type { Conversation } from "@/types/conversation";
 import type { User } from "@/types";
 import { MainChatContext } from "./main-chat-context";
 import { ResponsiveChatShell } from "@/components/layout/responsive-chat-shell";
-import { ConversationSidebar } from "./conversation-sidebar";
+import { ConversationSidebar, WorkspaceChatList } from "./conversation-sidebar";
+import { ChatSessionAddress } from "./chat-session-address";
 import { apiClient } from "@/lib/api-client";
 import { ChatWorkspaceProvider, useRequiredChatWorkspace } from "./chat-workspace-context";
 import { useSourcesPanelStore } from "@/stores/sources-panel-store";
@@ -69,10 +70,11 @@ vi.mock("@/components/triggers/new-event-trigger-dialog", () => ({
 }));
 
 let urlParams = new URLSearchParams();
+let pathname = "/chat";
 vi.mock("next/navigation", () => ({
   useSearchParams: () => urlParams,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => "/chat",
+  usePathname: () => pathname,
 }));
 
 /** What `/conversations/shared-with-me` answers with: nothing, unless a test shares something. */
@@ -139,7 +141,7 @@ function WorkspaceControls() {
   );
 }
 
-function mount(withWorkspace = false, responsive = false) {
+function mount(withWorkspace = false, responsive = false, content = <ConversationSidebar />) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
@@ -160,7 +162,7 @@ function mount(withWorkspace = false, responsive = false) {
           <WorkspaceControls />
         </ChatWorkspaceProvider>
       ) : (
-        <ConversationSidebar />
+        content
       ),
       { wrapper },
     ),
@@ -186,6 +188,7 @@ beforeEach(() => {
   });
   useChatSidebarStore.getState().close();
   urlParams = new URLSearchParams();
+  pathname = "/chat";
   window.history.replaceState({}, "", "/chat");
   useConversationStore.getState().reset();
   useWorkingStore.getState().reset();
@@ -195,6 +198,79 @@ beforeEach(() => {
     { id: "a-1", name: "Analyst", slug: "analyst", status: "published", can_run: true },
   ];
   serve([conversation("c-1", "Quarterly numbers")]);
+});
+
+describe("workspace session navigation", () => {
+  it("keeps real projects, usable draft links and standalone chats in one tree", async () => {
+    useAuthStore.setState({ user: { id: "reader" } as User });
+    useChatListPreferencesStore.setState({ groupedByUser: { reader: false } });
+    useConversationStore.getState().setCurrentConversationId("project-chat");
+    urlParams = new URLSearchParams("sidebar=compact");
+    const projectRow = { ...conversation("project-chat", "Deployment"), project_id: "p1" };
+    serve([projectRow, conversation("loose", "Scratchpad")]);
+    const base = vi.mocked(apiClient.get).getMockImplementation()!;
+    vi.mocked(apiClient.get).mockImplementation(async (path, args) =>
+      path.startsWith("/projects?")
+        ? {
+            items: [
+              { id: "p1", name: "Operations", can_use: true },
+              { id: "p2", name: "Research", can_use: false },
+            ],
+            total: 2,
+          }
+        : base(path, args),
+    );
+    mount(false, false, <WorkspaceChatList showProjects />);
+    const selected = await screen.findByRole("link", { name: "Deployment" });
+    expect(selected).toHaveAttribute("href", "/chat?id=project-chat");
+    expect(selected).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Operations" })).toHaveAttribute(
+      "href",
+      "/projects/p1",
+    );
+    expect(screen.getByRole("link", { name: "New chat in Operations" })).toHaveAttribute(
+      "href",
+      "/chat?project=p1",
+    );
+    expect(screen.getByRole("link", { name: "Research" })).toHaveAttribute("href", "/projects/p2");
+    expect(screen.queryByRole("link", { name: "New chat in Research" })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Scratchpad" }).closest("[data-session-group]"),
+    ).toHaveTextContent("No project");
+    expect(screen.getAllByRole("link", { name: "Scratchpad" })).toHaveLength(1);
+  });
+
+  it("ignores another page's id and filters and omits hidden project locations", async () => {
+    pathname = "/settings";
+    urlParams = new URLSearchParams("id=other-page&agent=other&view=archived");
+    window.history.replaceState({}, "", "/settings?" + urlParams.toString());
+    useConversationStore.getState().setCurrentConversationId("c-1");
+    mount(false, false, <WorkspaceChatList showProjects={false} />);
+    const session = await screen.findByRole("link", { name: "Quarterly numbers" });
+    expect(session).toHaveAttribute("href", "/chat?id=c-1");
+    expect(session).not.toHaveAttribute("aria-current");
+    expect(vi.mocked(apiClient.get).mock.calls.map(([path]) => String(path))).not.toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/other-page|agent_id=other|archived_only=true|^\/projects\?/),
+      ]),
+    );
+    expect(window.location.search).toContain("id=other-page");
+  });
+
+  it("opens bookmarks and changed links even when no navigation is mounted", async () => {
+    window.history.replaceState({}, "", "/chat?id=first");
+    urlParams = new URLSearchParams("id=first");
+    const { rerender } = mount(false, false, <ChatSessionAddress />);
+    await waitFor(() =>
+      expect(useConversationStore.getState().currentConversationId).toBe("first"),
+    );
+    urlParams = new URLSearchParams("id=second");
+    window.history.replaceState({}, "", "/chat?id=second");
+    rerender(<ChatSessionAddress />);
+    await waitFor(() =>
+      expect(useConversationStore.getState().currentConversationId).toBe("second"),
+    );
+  });
 });
 
 describe("the list the URL asks for", () => {

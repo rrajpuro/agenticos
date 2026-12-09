@@ -9,6 +9,19 @@ import { Perm } from "@/types/permissions";
 import { NAV_GROUPS, SidebarNav, isActive, navigationCollapsed } from "./app-sidebar";
 
 vi.mock("@/lib/scroll-within", () => ({ scrollWithin: vi.fn() }));
+vi.mock("@/components/chat/conversation-sidebar", () => ({
+  WorkspaceChatList: ({
+    showProjects,
+    onNavigate,
+  }: {
+    showProjects: boolean;
+    onNavigate?: () => void;
+  }) => (
+    <button onClick={onNavigate}>
+      {showProjects ? "project and chat history" : "chat history"}
+    </button>
+  ),
+}));
 
 const can = vi.fn<(permission: string) => boolean>();
 const currentPath = vi.fn<() => string>(() => "/dashboard");
@@ -632,6 +645,52 @@ describe("navigationCollapsed", () => {
 });
 
 describe("the operations preview", () => {
+  it("hosts one project and chat list in the open navigation, and restores Classic's project rows", async () => {
+    can.mockReturnValue(true);
+    recentProjects.mockReturnValue([{ id: "p-1", name: "Current project" }]);
+    useThemeStore.setState({ designPreview: true });
+    const close = vi.fn();
+    const view = render(<SidebarNav showHistory onNavigate={close} />);
+    await userEvent.click(await screen.findByRole("button", { name: "project and chat history" }));
+    expect(close).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("link", { name: "Current project" })).toBeNull();
+    expect(screen.getByRole("link", { name: "allProjects" })).toHaveAttribute("href", "/projects");
+    view.rerender(<SidebarNav showHistory collapsed />);
+    expect(screen.queryByRole("button", { name: "project and chat history" })).toBeNull();
+    act(() => useThemeStore.getState().setDesignPreview(false));
+    view.rerender(<SidebarNav showHistory />);
+    expect(screen.getByRole("link", { name: "Current project" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "project and chat history" })).toBeNull();
+  });
+
+  it("honors the workspace presentation and project permission before loading history", async () => {
+    useThemeStore.setState({ designPreview: true });
+    can.mockReturnValue(false);
+    const presentation = {
+      navigation: ["chat", "allProjects"],
+      dashboardDefault: null,
+      pending: false,
+      desktopInstallPrompt: false,
+      productNotices: false,
+      problem: false as const,
+    };
+    const view = render(
+      <ConsolePresentationContext value={presentation}>
+        <SidebarNav showHistory />
+      </ConsolePresentationContext>,
+    );
+    expect(await screen.findByRole("button", { name: "chat history" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "allProjects" })).toBeNull();
+    can.mockReturnValue(true);
+    view.rerender(
+      <ConsolePresentationContext value={{ ...presentation, navigation: ["allProjects"] }}>
+        <SidebarNav showHistory />
+      </ConsolePresentationContext>,
+    );
+    expect(screen.getByRole("link", { name: "allProjects" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /chat history/ })).toBeNull();
+  });
+
   it.each([false, true])(
     "switches both ways without dropping classic destinations (collapsed %s)",
     (collapsed) => {

@@ -4,6 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { Menu, MessagesSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import { useUnreadNotificationCount } from "@/hooks/use-notifications";
 import { ROUND_CHROME } from "@/components/ui/control-styles";
 import { cn } from "@/lib/utils";
@@ -40,13 +41,17 @@ export function usePhoneChatBarSlot(): HTMLElement | null {
  */
 export function PhoneChatBar() {
   const t = useTranslations("nav");
+  const preview = useDesignPreview();
   const toggleMenu = useSidebarStore((state) => state.toggle);
   const openConversations = useChatSidebarStore((state) => state.open);
   const unread = useUnreadNotificationCount();
   const slot = useContext(PhoneChatBarSlot);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 md:hidden">
+    <div
+      data-phone-chat-navigation
+      className="pointer-events-none absolute inset-x-0 top-0 z-30 md:hidden"
+    >
       <div className="from-background via-background/85 absolute inset-x-0 top-0 h-20 bg-gradient-to-b to-transparent" />
       <div className="relative flex items-center justify-between px-3 pt-2">
         <button
@@ -70,9 +75,11 @@ export function PhoneChatBar() {
             "[&_button]:text-foreground h-auto w-auto gap-1 p-1 [&_button]:inline-flex [&_button]:size-11 [&_button]:items-center [&_button]:justify-center [&_button]:rounded-full",
           )}
         >
-          <button type="button" onClick={openConversations} aria-label={t("openConversations")}>
-            <MessagesSquare aria-hidden />
-          </button>
+          {!preview && (
+            <button type="button" onClick={openConversations} aria-label={t("openConversations")}>
+              <MessagesSquare aria-hidden />
+            </button>
+          )}
           <span ref={slot?.set} className="contents" />
         </div>
       </div>

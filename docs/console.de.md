@@ -1,5 +1,5 @@
 ---
-source_sha: "7904b7474469"
+source_sha: "da42d7b6d709"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -42,11 +42,13 @@ Browser, Desktop und Dateien teilen sich eine Workspace-Breite: anfangs 55%, ver
 
 Zur Symbolleiste eingeklappt, behält die Navigation unten die Glocke, die Einstellungen und deinen Avatar und überlässt die Konsolenversion der vollen Spalte; ein Update zeigt sich weiterhin als grüner Pfeil. Eine eingeklappte Gruppe ist ein einzelnes ⋯, das sie öffnet, eine offene eine schlichte Linie.
 
-Im klassischen Layout ist die Gesprächsliste in /chat zunächst eingeklappt. Oben können Sie die Liste öffnen, einen Chat starten oder suchen. In der Designvorschau öffnet sich die Liste standardmäßig, wenn genügend Platz vorhanden ist. Wenn Sie die Liste selbst öffnen oder einklappen, merken sich beide Layouts die Auswahl für Ihr Konto in diesem Browser.
+Im klassischen Layout ist die Gesprächsliste in `/chat` zunächst eingeklappt. Oben können Sie die Liste öffnen, einen Chat starten oder suchen. Der Browser merkt sich für Ihr Konto, ob Sie die Liste geöffnet oder eingeklappt haben.
 
 Wenn das Fenster schmaler wird, klappt zuerst die Gesprächsliste ein, danach die Anwendungsnavigation. Eine automatisch eingeklappte Seitenleiste öffnet sich als Schublade, damit Chat und Workspace Platz behalten. Ein breiteres Fenster stellt das Layout wieder her, ohne gespeicherte Einstellungen zu ändern.
 
 /chat startet auch die Anwendungsnavigation als Symbole, bei jeder Fensterbreite, und überlässt die Breite dem Gespräch. Wird sie dort aufgeklappt, gilt das nur für den Chat; andere Seiten behalten ihre eigene Einstellung.
+
+In der Designvorschau stehen Navigation, Projekte und Chats in einer gemeinsamen Seitenleiste. Klappen Sie ein Projekt auf, um einen seiner Chats zu öffnen, oder wählen Sie einen kürzlich verwendeten Chat ohne Projekt. Auf dem Smartphone öffnen Sie dieselbe Seitenleiste über das Menü.
 
 Workspace bleibt deaktiviert, bis das Gespräch eine Nachricht enthält; das Öffnen erstellt kein leeres Gespräch. Danach öffnet oder schließt die Ordnerschaltfläche das Panel und stellt den letzten Tab wieder her. Ist Desktop im Chat verfügbar, öffnet ein Klick auf einen Computer-use-Screenshot dieses Desktop-Panel.
 

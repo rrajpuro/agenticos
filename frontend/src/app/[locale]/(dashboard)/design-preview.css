@@ -1,14 +1,21 @@
-/* The console's opt-in workspace. Keep the user's palette and use its semantic
-   colors throughout, including custom deployment looks and forced dark mode. */
+/* ThemeProvider resolves color-scheme for both explicit and system appearance.
+   The shell and its portalled drawer share this palette without recoloring Classic. */
 :root[data-design="preview"] {
-  & [data-chat-shell],
-  & [data-console-drawer] {
-    --workspace-navigation: color-mix(in oklab, var(--color-sidebar) 95%, var(--color-foreground));
-    --workspace-line: color-mix(in oklab, var(--color-foreground) 14%, var(--color-background));
-    --workspace-selection: color-mix(in oklab, var(--color-brand) 11%, var(--color-card));
+  --workspace-canvas: light-dark(#fffefa, #141414);
+  --workspace-surface: light-dark(#ffffff, #212121);
+  --workspace-navigation: light-dark(#f6f5f1, #191919);
+  --workspace-rail: light-dark(#efeee9, #1c1c1c);
+  --workspace-line: light-dark(#dfddd6, #333332);
+  --workspace-selection: light-dark(#e8e6df, #2c2c2b);
+  --workspace-text: light-dark(#292824, #eae9e6);
+  --workspace-muted: light-dark(#65635c, #a5a39e);
+
+  & :is([data-chat-shell], [data-console-drawer], [data-console-mobile-header]) {
+    color: var(--workspace-text);
   }
 
-  & :is([data-app-sidebar], [data-console-drawer]) {
+  & :is([data-app-sidebar], [data-console-drawer], [data-console-mobile-header]) {
+    border-color: var(--workspace-line);
     background: var(--workspace-navigation);
   }
 
@@ -16,142 +23,185 @@
     border-inline-end: 1px solid var(--workspace-line);
   }
 
-  & .console-rail-brand {
-    display: block;
-    margin-block-end: 0.25rem;
+  & [data-console-drawer] {
+    width: min(20rem, calc(100vw - 1rem));
+    max-width: 100%;
+    gap: 0;
   }
 
-  & [data-app-sidebar] [data-titlebar] {
+  & .console-rail-brand {
+    display: block;
+  }
+
+  & [data-app-sidebar] [data-titlebar],
+  & [data-console-drawer] .console-drawer-header {
     border-block-end: 1px solid var(--workspace-line);
-    margin-block-end: 0.5rem;
+    background: var(--workspace-rail);
   }
 
   & [data-app-sidebar]:not([data-collapsed]) [data-titlebar] {
-    height: 2.75rem;
+    height: 2.625rem;
+    padding-inline: 0.875rem 0.5rem;
+  }
+
+  & :is([data-app-sidebar]:not([data-collapsed]), [data-console-drawer]) [data-workspace-toolbar] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding: 0.5rem;
   }
 
   &
-    :is([data-app-sidebar], [data-console-drawer])
-    :is([data-tour="chat-start"], .sidebar-nav-link) {
+    :is([data-app-sidebar]:not([data-collapsed]), [data-console-drawer])
+    [data-workspace-toolbar]
+    > div {
+    padding: 0;
+  }
+
+  &
+    :is([data-app-sidebar]:not([data-collapsed]), [data-console-drawer])
+    [data-workspace-toolbar]
+    > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  & [data-workspace-toolbar] [data-tour="organization-switcher"] {
+    min-width: 0;
     border-radius: 0.375rem;
   }
 
-  & :is([data-app-sidebar], [data-console-drawer]) [data-tour="chat-start"] {
-    background: var(--color-primary);
-    color: var(--color-primary-foreground);
+  & [data-workspace-toolbar] [data-tour="chat-start"] {
+    height: 2rem;
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--workspace-line);
+    border-radius: 0.375rem;
+    background: var(--workspace-surface);
+    color: var(--workspace-text);
+    font-size: 0.75rem;
+    font-weight: 500;
   }
 
-  & :is([data-app-sidebar], [data-console-drawer]) [data-tour="chat-start"]:hover {
-    background: var(--color-primary-hover);
+  & [data-workspace-toolbar] [data-tour="chat-start"]:hover {
+    background: var(--workspace-selection);
+  }
+
+  & [data-workspace-navigation] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: min(22rem, 100%);
+    padding: 0;
+  }
+
+  & [data-workspace-destinations] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: none;
+    gap: 0.125rem 0.25rem;
+    padding: 0 0.5rem 0.625rem;
+  }
+
+  & [data-workspace-history] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 9rem;
+    border-block-start: 1px solid var(--workspace-line);
+  }
+
+  & [data-workspace-projects] {
+    padding: 0.625rem 0.5rem;
+    border-block-start: 1px solid var(--workspace-line);
+  }
+
+  & [data-workspace-projects] > span {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    color: var(--workspace-muted);
+    font: 0.75rem var(--font-mono);
+  }
+
+  & :is([data-app-sidebar], [data-console-drawer]) .sidebar-nav-link {
+    min-width: 0;
+    height: 1.875rem;
+    gap: 0.5rem;
+    border-radius: 0.3125rem;
+    color: var(--workspace-muted);
+    font-size: 0.75rem;
+    font-weight: 450;
+  }
+
+  & :is([data-app-sidebar], [data-console-drawer]) .sidebar-nav-link > svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  & :is([data-app-sidebar], [data-console-drawer]) .sidebar-nav-link:hover {
+    color: var(--workspace-text);
+    background: color-mix(in srgb, var(--workspace-selection) 65%, transparent);
+  }
+
+  & :is([data-app-sidebar], [data-console-drawer]) .sidebar-nav-link[aria-current="page"] {
+    background: var(--workspace-selection);
+    color: var(--workspace-text);
+    font-weight: 600;
   }
 
   & [data-sidebar-footer] {
     border-block-start: 1px solid var(--workspace-line);
+    background: var(--workspace-rail);
   }
 
-  & :is([data-app-sidebar], [data-console-drawer]) .sidebar-nav-link[aria-current="page"],
-  & [data-conversation-sidebar] [data-conversation-layout]:has(> [aria-current="page"]) {
-    color: var(--color-foreground);
-    background: var(--workspace-selection);
-    box-shadow: inset 2px 0 var(--color-brand);
+  & :is([data-app-sidebar]:not([data-collapsed]), [data-console-drawer]) [data-sidebar-footer] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0.375rem 0.625rem;
   }
 
-  & [data-conversation-sidebar] {
-    border-inline-end: 1px solid var(--workspace-line);
-    background: var(--color-sidebar);
-  }
-
-  & [data-conversation-sidebar] > [data-tauri-drag-region] {
-    border-block-end: 1px solid var(--workspace-line);
-    margin-block-end: 0.5rem;
-  }
-
-  & [data-conversation-sidebar] h2 {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 500;
-  }
-
-  & [data-conversation-layout] {
-    border-radius: 0.375rem;
+  &
+    :is([data-app-sidebar]:not([data-collapsed]), [data-console-drawer])
+    [data-sidebar-footer]
+    > button {
+    grid-column: 1 / -1;
   }
 
   & [data-console-viewport] {
-    background: var(--color-card);
-  }
-
-  & [data-chat-layout] {
-    --chat-canvas: var(--color-card);
-    --chat-content-width: 50rem;
-    background: var(--chat-canvas);
-  }
-
-  & [data-chat-layout] .chat-home-timeline {
-    --chat-content-width: 45rem;
-  }
-
-  & [data-chat-layout] .composer-box {
-    background: var(--color-background);
-    border: 1px solid var(--workspace-line);
-    border-radius: 0.75rem;
-    box-shadow: 0 2px 4px color-mix(in oklab, var(--color-foreground) 5%, transparent);
-  }
-
-  & [data-chat-layout] .composer-box:focus-within {
-    border-color: var(--color-ring);
-  }
-
-  & [data-chat-layout] .chat-input-primary-face {
-    border-radius: 0.5rem;
-  }
-
-  & [data-chat-layout] [data-chat-user-bubble] {
-    border-inline-start: 2px solid var(--color-brand);
-    border-radius: 0.375rem;
-    background: var(--color-muted);
-  }
-
-  & [data-chat-layout] .chat-home-timeline [data-chat-welcome-avatar]::before {
-    display: none;
-  }
-
-  & [data-chat-layout] .chat-home-timeline [data-chat-welcome-heading] > h2 {
-    font-family: var(--font-mono);
-    font-size: clamp(1.15rem, 2.5cqi, 1.65rem);
-    font-weight: 500;
-  }
-
-  & [data-chat-layout] .chat-home-timeline .chat-home-starters [data-chat-welcome-hints] button {
-    border-radius: 0.375rem;
+    background: var(--workspace-canvas);
   }
 
   & [data-console-viewport] [data-widget-surface="card"] {
     border: 1px solid var(--workspace-line);
-    border-radius: 0.5rem;
+    border-radius: 0.375rem;
   }
 
   & [data-console-viewport] .console-page-title {
-    font-family: var(--font-mono);
-    font-weight: 500;
-  }
-
-  & [data-console-mobile-header] {
-    border-block-end-color: var(--color-border);
-    background: var(--color-sidebar);
+    font-weight: 550;
+    letter-spacing: -0.035em;
   }
 }
 
-/* One command search is visible in each layout. On phones the drawer keeps
-   its own search and the transcript keeps its full height above the keyboard. */
 @media (min-width: 48rem) {
   :root[data-design="preview"] {
+    & [data-app-sidebar]:not([data-collapsed]) {
+      width: 17rem;
+    }
+
+    & [data-app-sidebar][data-collapsed] {
+      background: var(--workspace-rail);
+    }
+
     & [data-console-viewport] {
       margin: 0;
       border: 0;
       border-radius: 0;
     }
 
-    & [data-app-sidebar] [data-command-search],
+    & [data-chat-shell]:not([data-chat-route]) [data-app-sidebar] [data-command-search],
     & [data-console-viewport] :is(.chat-window-drag-region, .window-drag-strip) {
       display: none;
     }
@@ -162,10 +212,22 @@
       justify-content: space-between;
       flex: none;
       gap: 1rem;
-      height: 2.75rem;
-      padding-inline: 1rem;
+      height: 2.625rem;
+      padding-inline-end: 0.625rem;
       border-block-end: 1px solid var(--workspace-line);
-      background: var(--color-background);
+      background: var(--workspace-navigation);
+      color: var(--workspace-text);
+    }
+
+    & [data-workspace-location] {
+      display: flex;
+      height: 100%;
+      min-width: 0;
+      align-items: center;
+      gap: 0.5rem;
+      padding-inline: 1rem 1.25rem;
+      border-inline-end: 1px solid var(--workspace-line);
+      background: var(--workspace-canvas);
       font-family: var(--font-mono);
       font-size: 0.75rem;
     }
@@ -173,18 +235,21 @@
     & .console-workspace-bar [data-command-search] {
       justify-content: flex-start;
       gap: 0.5rem;
-      width: clamp(11rem, 18vw, 16rem);
+      width: auto;
+      max-width: 50%;
       height: 1.875rem;
-      padding-inline: 0.625rem;
-      border: 1px solid var(--workspace-line);
-      border-radius: 0.375rem;
-      background: var(--color-card);
-      font-family: var(--font-sans);
+      padding-inline: 0.5rem;
+      border-radius: 0.3125rem;
+      color: var(--workspace-muted);
       font-size: 0.75rem;
     }
 
     & .console-workspace-bar [data-command-search]:hover {
-      background: var(--color-control-hover);
+      background: var(--workspace-selection);
+    }
+
+    & .console-workspace-bar [data-command-search] svg {
+      width: 0.9375rem;
     }
   }
 }

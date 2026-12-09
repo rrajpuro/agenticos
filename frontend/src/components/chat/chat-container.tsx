@@ -6,7 +6,7 @@ import { onRemoteChange } from "@/lib/live-updates";
 import type { Mentionable } from "@/types/mention";
 import { useEffect, useEffectEvent, useRef, useCallback, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, Bot, Gauge, PhoneCall, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, Bot, Gauge, MessageSquare, PhoneCall, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ChatMessageFile, ChatPerson } from "@/types";
 import type { PublishedModel } from "@/types/agents";
@@ -23,6 +23,7 @@ import { AgentPicker, isChattable } from "./agent-picker";
 import { ChatApprovalSelector } from "./chat-approval-selector";
 import { useChatModelOverride, useSavedChatControls } from "@/hooks/use-saved-chat-controls";
 import { ChatControls } from "./chat-controls";
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import { useMainChat, useMinimalComposer } from "./main-chat-context";
 import { useChatHomeOptions } from "@/components/settings/console-experience-provider";
 import { DEFAULT_CHAT_HOME } from "@/lib/console-experience-api";
@@ -936,6 +937,7 @@ export function ChatContainer({
           (currentConversationId !== null && isConversationLoading && messages.length === 0)
         }
         isArchived={isArchived}
+        sessionTitle={openConversation?.title}
         ownConversation={ownsOpenConversation ? openConversation : null}
         readOnly={readOnly}
         viewOnly={viewOnly}
@@ -1089,6 +1091,8 @@ interface ChatUIProps {
   isLoadingConversation?: boolean;
   /** True for an archived conversation - the composer is closed with a notice. */
   isArchived?: boolean;
+  /** The title is also visible for shared, read-only conversations. */
+  sessionTitle?: string | null;
   /** The open conversation when it is the reader's own: its actions are offered beside the chat. */
   ownConversation?: Conversation | null;
   viewOnly?: boolean;
@@ -1203,6 +1207,7 @@ function ChatUIContent({
   attachments,
   isLoadingConversation,
   isArchived,
+  sessionTitle,
   ownConversation = null,
   viewOnly = false,
   readOnly,
@@ -1268,6 +1273,8 @@ function ChatUIContent({
       message.content.trim().length > 0,
   );
   const mainChat = useMainChat();
+  const designPreview = useDesignPreview();
+  const previewChat = mainChat && designPreview;
   const minimalComposer = useMinimalComposer();
   // The AI Architect's window: its composer carries the chat's shield and ⋯.
   const architect = minimalComposer && !mainChat;
@@ -1636,6 +1643,12 @@ function ChatUIContent({
             showDailyBriefing && "chat-home-timeline",
           )}
         >
+          {previewChat && (
+            <header data-chat-session-header>
+              <MessageSquare aria-hidden />
+              <h1>{sessionTitle || (conversationId ? t("sidebar.untitled") : t("newChat"))}</h1>
+            </header>
+          )}
           {mainChat && !viewOnly && !accessState && (
             <div
               className="chat-floating-controls"
@@ -1818,6 +1831,9 @@ function ChatUIContent({
                   />
                 )}
               />
+              {showDailyBriefing && previewChat && (
+                <div ref={setHomeHintsSlot} className="chat-home-starters empty:hidden" />
+              )}
               <div ref={sentTurnSpacerRef} aria-hidden className="pointer-events-none" />
             </div>
           </div>
@@ -1957,7 +1973,7 @@ function ChatUIContent({
                 )}
                 {/* On a phone the composer starts where it stays, at the bottom,
                     so the starters sit over it rather than under it. */}
-                {showDailyBriefing && phoneLayout && (
+                {showDailyBriefing && !previewChat && phoneLayout && (
                   <div
                     ref={setHomeHintsSlot}
                     data-chat-home-secondary
@@ -2135,6 +2151,9 @@ function ChatUIContent({
                               controlsSlot={
                                 <>
                                   {(mainChat || !agentFixed) && <AgentPicker />}
+                                  {previewChat && (
+                                    <ComposerModel onModelProfileChange={onModelProfileChange} />
+                                  )}
                                   {!minimalComposer && (
                                     <ChatApprovalSelector
                                       onChange={onApprovalModeChange}
@@ -2208,7 +2227,9 @@ function ChatUIContent({
                                     {/* Always in sight, a phone's row included: how much
                                     the agent asks before it acts is the one setting a
                                     person should never have to look for. */}
-                                    <ComposerModel onModelProfileChange={onModelProfileChange} />
+                                    {!previewChat && (
+                                      <ComposerModel onModelProfileChange={onModelProfileChange} />
+                                    )}
                                     <div className="contents" data-chat-approval>
                                       <ChatApprovalSelector
                                         iconOnly
@@ -2292,7 +2313,7 @@ function ChatUIContent({
                     <ComposerStatus isConnected={isConnected} />
                   </div>
                 )}
-                {showDailyBriefing && !phoneLayout && (
+                {showDailyBriefing && !previewChat && !phoneLayout && (
                   <div
                     ref={setHomeHintsSlot}
                     className="chat-home-starters chat-home-hints chat-composer-width mt-3 empty:hidden"

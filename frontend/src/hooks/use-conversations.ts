@@ -902,7 +902,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
   );
 
   const deleteConversation = useCallback(
-    async (id: string) => {
+    async (id: string, updateAddress = true) => {
       try {
         await apiClient.delete(`/conversations/${id}`);
         await invalidateLists();
@@ -914,7 +914,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
           clearMessages();
           setCurrentMessages([]);
           setCurrentConversationId(null);
-          if (!scoped) setUrlParam("id", null);
+          if (!scoped && updateAddress) setUrlParam("id", null);
         }
         toast.success(t("conversationDeleted"));
       } catch (err) {
@@ -951,7 +951,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
     [invalidateConversation, setError, t, tErrors],
   );
   const startNewChat = useCallback(
-    async (projectId: string | null = null) => {
+    async (projectId: string | null = null, updateAddress = true) => {
       // A new chat starts with the user's default agent when one is starred,
       // and otherwise with AgenticOS: the picker resolves an empty choice to
       // it. Mid-thread switches stay per-thread; this is the reset point. A
@@ -971,7 +971,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       // Strip the stale ?id= immediately so a refresh mid-flight lands on a
       // fresh /chat instead of the old conversation. The new id will be set
       // by the WS conversation_created event on first message.
-      if (!scoped) setUrlParam("id", null);
+      if (!scoped && updateAddress) setUrlParam("id", null);
     },
     [
       clearMessages,

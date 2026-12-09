@@ -10,6 +10,7 @@ it("omits the empty native strip and page padding for chat in every locale", () 
   for (const route of ["/en/chat", "/pl/chat", "/de/chat", "/chat"]) {
     path = route;
     view.rerender(<MainViewport>Chat</MainViewport>);
+    expect(view.container.querySelector(".console-workspace-bar")).toBeNull();
     expect(view.container.querySelector(".window-drag-strip")).toBeNull();
     expect(view.container.querySelector(".chat-window-drag-region")).toHaveAttribute(
       "data-tauri-drag-region",
@@ -41,9 +42,11 @@ it("names the route in the workspace bar and opens the existing command palette"
   window.addEventListener("command-palette:open", open, { once: true });
   fireEvent.click(bar.getByRole("button", { name: "Search or jump to…" }));
   expect(open).toHaveBeenCalledOnce();
-  path = "/settings/profile";
-  view.rerender(<MainViewport>Profile content</MainViewport>);
-  expect(bar.getByText("Settings")).toBeInTheDocument();
+  for (const settingsPath of ["/settings", "/settings/profile"]) {
+    path = settingsPath;
+    view.rerender(<MainViewport>Settings content</MainViewport>);
+    expect(bar.getByText("Settings")).toBeInTheDocument();
+  }
   path = "/unknown";
   view.rerender(<MainViewport>Page missing</MainViewport>);
   expect(bar.getByText("Workspace")).toBeInTheDocument();

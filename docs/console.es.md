@@ -1,5 +1,5 @@
 ---
-source_sha: "7904b7474469"
+source_sha: "da42d7b6d709"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -44,11 +44,13 @@ Browser, Desktop y Archivos comparten el ancho del workspace: inicialmente el 55
 
 Plegada a su barra de iconos, la navegación conserva abajo la campana, los ajustes y tu avatar y deja la versión de la consola a la columna completa; una actualización sigue apareciendo como una flecha verde. Un grupo plegado es un solo ⋯ que lo abre, y uno abierto, una simple línea.
 
-En el diseño clásico, la lista de conversaciones de /chat empieza plegada. En la parte superior puedes desplegarla, iniciar un chat o buscar. En la vista previa del nuevo diseño, la lista se abre de forma predeterminada si hay espacio suficiente. Si la despliegas o la pliegas, ambos diseños recuerdan tu elección para esta cuenta en este navegador.
+En el diseño clásico, la lista de conversaciones de `/chat` empieza plegada. Usa los controles de la parte superior para desplegarla, iniciar un chat o buscar. El navegador recuerda para esta cuenta si has desplegado o plegado la lista.
 
 Al estrechar la ventana, primero se contrae la lista de conversaciones y después la navegación de la aplicación. Una barra contraída automáticamente se abre como panel superpuesto para conservar espacio para el chat y el workspace. Al ampliar la ventana se restaura la distribución sin cambiar las preferencias guardadas.
 
 /chat también empieza con la navegación de la aplicación en iconos, con cualquier ancho de ventana, y deja el ancho a la conversación. Desplegarla ahí se recuerda solo para el chat; las demás páginas conservan su propio ajuste.
+
+La vista previa reúne la navegación, los proyectos y los chats en una sola barra lateral. Despliega un proyecto para abrir uno de sus chats o elige un chat reciente que no pertenezca a ningún proyecto. En el teléfono, abre el menú para acceder a la misma barra lateral.
 
 Workspace permanece desactivado hasta que la conversación contiene un mensaje; abrirlo no crea una conversación vacía. Después, el botón de carpeta abre o cierra el panel y recupera su última pestaña. Si Desktop está disponible en el chat, pulsar una captura de Computer use abre ese panel Desktop.
 

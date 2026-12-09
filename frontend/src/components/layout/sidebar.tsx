@@ -29,8 +29,23 @@ export function Sidebar() {
 
   return (
     <Sheet open={isOpen} onOpenChange={close}>
-      <SheetContent side="left" className="w-72 p-0" data-console-drawer focusContent edgeDrawer>
-        <SheetHeader className="h-14 shrink-0 flex-row items-center gap-1 px-4">
+      <SheetContent
+        side="left"
+        className="w-72 p-0"
+        data-console-drawer
+        focusContent
+        edgeDrawer
+        onEscapeKeyDown={(event) => {
+          // Escape cancels the inline conversation rename before it closes the drawer.
+          if (
+            event.target instanceof HTMLElement &&
+            event.target.closest("[data-conversation-rename]")
+          ) {
+            event.preventDefault();
+          }
+        }}
+      >
+        <SheetHeader className="console-drawer-header h-14 shrink-0 flex-row items-center gap-1 px-4">
           {/* The mark beside the name, as the bar it slides over and the
               desktop column both draw it. */}
           <SheetTitle className="me-auto flex items-center gap-2 text-sm font-bold tracking-tight">
@@ -41,7 +56,7 @@ export function Sidebar() {
           <SheetClose onClick={close} />
         </SheetHeader>
         <SidebarShell onNavigate={close} drawer>
-          <SidebarNav onNavigate={close} />
+          <SidebarNav onNavigate={close} showHistory={isOpen} inDrawer />
         </SidebarShell>
       </SheetContent>
     </Sheet>

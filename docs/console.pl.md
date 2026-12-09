@@ -1,5 +1,5 @@
 ---
-source_sha: "7904b7474469"
+source_sha: "da42d7b6d709"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -40,11 +40,13 @@ Browser, Desktop i Files mają wspólną szerokość workspace: początkowo 55%,
 
 Zwinięta do paska ikon nawigacja zostawia na dole dzwonek, ustawienia i twój awatar, a wersję konsoli pokazuje tylko w pełnej kolumnie; dostępna aktualizacja nadal widać jako zieloną strzałkę. Zwinięta grupa to jedno ⋯, które ją rozwija, a rozwinięta - zwykła linia.
 
-W klasycznym układzie lista rozmów w /chat jest początkowo zwinięta. U góry możesz ją rozwinąć, rozpocząć nowy czat lub wyszukać rozmowę. W podglądzie nowego wyglądu lista otwiera się domyślnie, jeśli jest na nią miejsce. Gdy samodzielnie rozwiniesz lub zwiniesz listę, oba układy zapamiętają ten wybór dla twojego konta w tej przeglądarce.
+W klasycznym układzie lista rozmów w `/chat` jest początkowo zwinięta. U góry możesz ją rozwinąć, rozpocząć nowy czat lub wyszukać rozmowę. Przeglądarka zapamiętuje dla tego konta, czy lista ma być rozwinięta, czy zwinięta.
 
 Gdy okno się zwęża, najpierw zwija się lista rozmów, a potem nawigacja aplikacji. Rozwinięcie automatycznie zwiniętego paska otwiera szufladę, zachowując miejsce na czat i workspace. Poszerzenie okna przywraca układ bez zmiany zapisanych preferencji.
 
 /chat startuje też z nawigacją aplikacji zwiniętą do ikon, przy każdej szerokości okna, zostawiając szerokość rozmowie. Rozwinięcie jej tutaj jest zapamiętywane tylko dla czatu; inne strony zachowują własne ustawienie.
+
+W podglądzie nowego wyglądu nawigacja, projekty i czaty znajdują się na jednym pasku bocznym. Rozwiń projekt, aby otworzyć jeden z jego czatów, lub wybierz ostatni czat spoza projektów. Na telefonie ten sam pasek otworzysz z menu.
 
 Workspace jest nieaktywny, dopóki w rozmowie nie pojawi się wiadomość; jego otwarcie nie tworzy pustej konwersacji. Potem przycisk folderu otwiera lub zamyka panel i przywraca ostatnią zakładkę. Jeśli w czacie dostępny jest Desktop, kliknięcie zrzutu z Computer use otwiera ten panel.
 

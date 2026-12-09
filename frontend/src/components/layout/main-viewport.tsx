@@ -4,7 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { useConsoleTitle } from "@/hooks/use-console-title";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { FolderClosed, Slash } from "lucide-react";
+import { FolderClosed, Settings } from "lucide-react";
 import { SidebarSearch } from "@/components/layout/sidebar-search";
 import { stripLocale } from "@/lib/active-route";
 import { navSectionFor } from "@/lib/nav-sections";
@@ -22,7 +22,7 @@ export function MainViewport({ children }: { children: ReactNode }) {
       data-console-viewport
       className="bg-background border-border relative flex min-h-0 min-w-0 flex-1 flex-col md:my-2 md:me-2 md:rounded-2xl md:border"
     >
-      <WorkspaceBar pathname={pathname} />
+      {!chat && <WorkspaceBar pathname={pathname} />}
       {chat && <div aria-hidden className="chat-window-drag-region" data-tauri-drag-region />}
       {!chat && <div aria-hidden className="window-drag-strip" data-tauri-drag-region />}
       <main
@@ -47,22 +47,14 @@ export function MainViewport({ children }: { children: ReactNode }) {
 function WorkspaceBar({ pathname }: { pathname: string }) {
   const t = useTranslations("nav");
   const section = navSectionFor(pathname);
-  const label = section
-    ? t(section.item.labelKey)
-    : pathname.startsWith("/settings/")
-      ? t("settings")
-      : null;
+  const settings = pathname === "/settings" || pathname.startsWith("/settings/");
+  const label = section ? t(section.item.labelKey) : t(settings ? "settings" : "workspace");
+  const Icon = section?.item.icon ?? (settings ? Settings : FolderClosed);
   return (
     <div className="console-workspace-bar hidden" data-tauri-drag-region="deep">
-      <div className="flex min-w-0 items-center gap-2" data-tauri-drag-region="deep">
-        <FolderClosed className="text-muted-foreground size-4 shrink-0" aria-hidden />
-        <span className="text-muted-foreground truncate">{t("workspace")}</span>
-        {label && (
-          <>
-            <Slash className="text-muted-foreground size-3 shrink-0" aria-hidden />
-            <span className="truncate font-medium">{label}</span>
-          </>
-        )}
+      <div data-workspace-location data-tauri-drag-region="deep">
+        <Icon className="size-3.5 shrink-0" aria-hidden />
+        <span className="truncate">{label}</span>
       </div>
       <SidebarSearch expanded />
     </div>

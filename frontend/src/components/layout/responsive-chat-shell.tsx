@@ -3,6 +3,7 @@
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 
 import { usePathname } from "next/navigation";
+import { useDesignPreview } from "@/hooks/use-design-preview";
 import { stripLocale } from "@/lib/active-route";
 
 interface ChatShellLayout {
@@ -18,6 +19,7 @@ const Context = createContext<ChatShellLayout | null>(null);
 /** Measure outside both sidebars so collapsing one cannot undo its own breakpoint. */
 export function ResponsiveChatShell({ children }: { children: ReactNode }) {
   const chat = stripLocale(usePathname()) === "/chat";
+  const preview = useDesignPreview();
   const [shell, setShell] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState<number | null>(null);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
@@ -34,16 +36,24 @@ export function ResponsiveChatShell({ children }: { children: ReactNode }) {
   // the app column and the main frame's border/inset before giving either up.
   const content = workspaceOpen ? 900 : 600;
   const collapseConversations = chat && width !== null && width < content + 320 + 240 + 10;
-  const collapseNavigation = chat && width !== null && width < content + 48 + 240 + 10;
+  // The preview combines projects and conversations in the primary sidebar.
+  // Only its own width has to fit beside the chat or its docked workspace.
+  const navigationSpace = preview ? 272 : 48 + 240 + 10;
+  const collapseNavigation = chat && width !== null && width < content + navigationSpace;
   // The chat has its own column of conversations beside the navigation; the
   // full navigation would repeat in words what its icons already say, at the
   // transcript's expense, so the chat starts it on the rail at every width.
-  const preferNavigationRail = chat && width !== null;
+  const preferNavigationRail = !preview && chat && width !== null;
   return (
     <Context.Provider
       value={{ collapseConversations, collapseNavigation, preferNavigationRail, setWorkspaceOpen }}
     >
-      <div ref={setShell} className="bg-sidebar flex min-h-0 flex-1" data-chat-shell>
+      <div
+        ref={setShell}
+        className="bg-sidebar flex min-h-0 flex-1"
+        data-chat-shell
+        data-chat-route={chat || undefined}
+      >
         {children}
       </div>
     </Context.Provider>

@@ -27,6 +27,7 @@ import { useWorkOnStore } from "@/stores/work-on-store";
 import {
   useAgentSelectionStore,
   useAuthStore,
+  useThemeStore,
   useChatStore,
   useWorkingStore,
   useComposerIntentStore,
@@ -285,6 +286,7 @@ const SETTLE = { timeout: 5000 };
 beforeAll(() => configure({ asyncUtilTimeout: SETTLE.timeout }));
 
 beforeEach(() => {
+  useThemeStore.setState({ designPreview: false });
   socket.isConnected = true;
   vi.clearAllMocks();
   socket.send.mockReturnValue(true);
@@ -2379,59 +2381,65 @@ describe("starting a new chat", () => {
         : base(url),
     );
   });
-  it("puts the Inbox timeline above the composer and the agent's prompts below it", async () => {
-    const base = get.getMockImplementation()!;
-    get.mockImplementation((url: string) =>
-      url === "/agents"
-        ? Promise.resolve({
-            items: [
-              {
-                id: "first-agent",
-                slug: "first-agent",
-                name: "First agent",
-                status: "published",
-                starters: ["Draft a summary", "Find open questions"],
-              },
-            ],
-            total: 1,
-          })
-        : base(url),
-    );
-    useAgentSelectionStore.setState({ selectedAgentId: "first-agent" });
-    mount(undefined, true);
-    const openers = await screen.findAllByRole("button", {
-      name: /^(Draft a summary|Find open questions)$/,
-    });
-    expect(openers).toHaveLength(2);
-    const opener = openers[1]!;
-    const editor = screen.getByRole("textbox");
-    const briefing = await screen.findByRole("region", { name: "Inbox" });
-    expect(await screen.findByText("Review the weekly summary")).toBeVisible();
-    expect(
-      briefing.compareDocumentPosition(editor) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(editor.compareDocumentPosition(opener) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    await userEvent.click(editor);
-    expect(opener).toBeVisible();
-    const hints = opener.closest("[data-chat-welcome-hints]");
-    await userEvent.type(editor, "My own question");
-    await waitFor(() =>
-      expect(screen.queryByRole("button", { name: "Find open questions" })).toBeNull(),
-    );
-    expect(hints).toBeInTheDocument();
-    expect(hints).toHaveAttribute("inert");
-    expect(hints).toHaveAttribute("data-suggestions-hidden", "true");
-    await userEvent.clear(editor);
-    const restored = await screen.findByRole("button", { name: "Find open questions" });
-    await userEvent.click(restored);
-    await waitFor(() => expect(editor.textContent).toContain(opener.textContent));
-    expect(
-      socket.send.mock.calls.some(([frame]) =>
-        JSON.stringify(frame).includes(opener.textContent ?? ""),
-      ),
-    ).toBe(false);
-    expect(useChatStore.getState().messages).toEqual([]);
-  });
+  it.each([false, true])(
+    "places the Inbox and starters around the usable composer (Preview %s)",
+    async (preview) => {
+      useThemeStore.setState({ designPreview: preview });
+      const base = get.getMockImplementation()!;
+      get.mockImplementation((url: string) =>
+        url === "/agents"
+          ? Promise.resolve({
+              items: [
+                {
+                  id: "first-agent",
+                  slug: "first-agent",
+                  name: "First agent",
+                  status: "published",
+                  starters: ["Draft a summary", "Find open questions"],
+                },
+              ],
+              total: 1,
+            })
+          : base(url),
+      );
+      useAgentSelectionStore.setState({ selectedAgentId: "first-agent" });
+      mount(undefined, true);
+      const openers = await screen.findAllByRole("button", {
+        name: /^(Draft a summary|Find open questions)$/,
+      });
+      expect(openers).toHaveLength(2);
+      const opener = openers[1]!;
+      const editor = screen.getByRole("textbox");
+      const briefing = await screen.findByRole("region", { name: "Inbox" });
+      expect(await screen.findByText("Review the weekly summary")).toBeVisible();
+      expect(
+        briefing.compareDocumentPosition(editor) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      const then = preview ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+      expect(editor.compareDocumentPosition(opener) & then).toBeTruthy();
+      expect(screen.queryByRole("heading", { name: "New chat", level: 1 }) !== null).toBe(preview);
+      await userEvent.click(editor);
+      expect(opener).toBeVisible();
+      const hints = opener.closest("[data-chat-welcome-hints]");
+      await userEvent.type(editor, "My own question");
+      await waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Find open questions" })).toBeNull(),
+      );
+      expect(hints).toBeInTheDocument();
+      expect(hints).toHaveAttribute("inert");
+      expect(hints).toHaveAttribute("data-suggestions-hidden", "true");
+      await userEvent.clear(editor);
+      const restored = await screen.findByRole("button", { name: "Find open questions" });
+      await userEvent.click(restored);
+      await waitFor(() => expect(editor.textContent).toContain(opener.textContent));
+      expect(
+        socket.send.mock.calls.some(([frame]) =>
+          JSON.stringify(frame).includes(opener.textContent ?? ""),
+        ),
+      ).toBe(false);
+      expect(useChatStore.getState().messages).toEqual([]);
+    },
+  );
 
   it("keeps the briefing when the selected agent turns off suggested prompts", async () => {
     const base = get.getMockImplementation()!;

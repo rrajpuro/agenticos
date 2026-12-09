@@ -28,6 +28,7 @@ import { Perm } from "@/types/permissions";
 
 import { ADMIN_TABS } from "../admin/admin-tabs";
 import { SETTINGS_TABS } from "./settings-tabs";
+import styles from "./settings-hub.module.css";
 
 // The task page is offered whenever its corresponding catalog is available.
 const TASK_LINKS: Record<string, Pick<PageTab, "href" | "icon">> = {
@@ -137,15 +138,24 @@ export function SettingsHub() {
     }))
     .filter((group) => group.items.length > 0);
   const failed = presentation.problem || permissions.error;
+  const search = (
+    <SearchInput
+      value={query ?? ""}
+      onChange={(value) => setQuery(value || null)}
+      placeholder={t("searchSettings")}
+      className="sm:w-full sm:max-w-md"
+    />
+  );
   return (
-    <div className="space-y-5">
-      {preview && promotions && <SidebarPromotions promotions={promotions} />}
-      <SearchInput
-        value={query ?? ""}
-        onChange={(value) => setQuery(value || null)}
-        placeholder={t("searchSettings")}
-        className="sm:w-full sm:max-w-md"
-      />
+    <div className={preview ? styles.directory : "space-y-5"}>
+      {preview ? (
+        <div className={styles.toolbar}>
+          {search}
+          {promotions && <SidebarPromotions promotions={promotions} />}
+        </div>
+      ) : (
+        search
+      )}
       {failed && (
         <ErrorState
           description={t("workspaceSettingsUnavailable")}
@@ -159,7 +169,11 @@ export function SettingsHub() {
         />
       )}
       {results.length > 0 ? (
-        <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <div
+          className={
+            preview ? styles.groups : "grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3"
+          }
+        >
           {results.map((group) => (
             <section
               key={group.title}

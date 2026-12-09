@@ -221,6 +221,7 @@ export const MessageItem = memo(function MessageItem({
 
   const avatar = (
     <div
+      data-message-avatar
       className={cn(
         "z-10 flex flex-shrink-0 items-center justify-center overflow-hidden rounded-full",
         compact ? "h-6 w-6" : isUser ? "h-7 w-7" : "h-9 w-9",
@@ -261,6 +262,7 @@ export const MessageItem = memo(function MessageItem({
       // of its own, so the rail lands on the top of the turn and not on a box
       // drawn around it.
       data-message-id={message.id}
+      data-message-role={message.role}
       data-chat-message-key={message.clientMessageId ?? message.renderKey ?? message.id}
       className={cn(
         // The face and the name on one line over the message, as in the
@@ -294,6 +296,7 @@ export const MessageItem = memo(function MessageItem({
           recorded one, because this turn was answered by one frozen spec. */}
       {(!continuesTurn || (canShowActions && !latest)) && (
         <div
+          data-message-author
           className={cn(
             "flex items-center gap-2",
             isUser && "flex-row-reverse",

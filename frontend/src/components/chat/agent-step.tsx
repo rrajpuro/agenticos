@@ -227,7 +227,11 @@ export function AgentStep({
   );
 
   return (
-    <div className="group/step relative py-0.5" data-step-open={expanded ? "" : undefined}>
+    <div
+      className="group/step relative py-0.5"
+      data-tool-state={state}
+      data-step-open={expanded ? "" : undefined}
+    >
       {/* The icon sits on the rail rather than beside it, which is what makes a run
           of steps read as one thread instead of an indented list. */}
       <div className="flex items-center gap-2">

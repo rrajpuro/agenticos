@@ -26,6 +26,7 @@ import { useEffect, useRef } from "react";
 
 import { useMenuSidebarToggle } from "@/hooks/use-menu-sidebar-toggle";
 import { scrollWithin } from "@/lib/scroll-within";
+import dynamic from "next/dynamic";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -42,6 +43,7 @@ import { SidebarShell } from "@/components/layout/sidebar-shell";
 import { useResponsiveChatShell } from "./responsive-chat-shell";
 import { useMounted } from "@/hooks/use-mounted";
 import { useMotionReady } from "@/hooks/use-motion-ready";
+import { useWideScreen } from "@/hooks/use-wide-screen";
 import { useSuggestions } from "@/hooks/use-suggestions";
 import { usePendingApprovals } from "@/hooks/use-pending-approvals";
 import { useWaitingChatQuestions } from "@/hooks/use-waiting-chat-questions";
@@ -60,6 +62,12 @@ import {
 } from "@/lib/nav-sections";
 
 export { NAV_GROUPS, isActive, navSectionFor, type NavDomain } from "@/lib/nav-sections";
+
+// Classic navigation and a closed drawer do not need the conversation UI.
+const WorkspaceChatList = dynamic(
+  () => import("@/components/chat/conversation-sidebar").then((module) => module.WorkspaceChatList),
+  { ssr: false },
+);
 
 function NavLink({
   item,
@@ -145,9 +153,14 @@ function NavIcon({ icon: Icon }: { icon: NavItem["icon"] }) {
 export function SidebarNav({
   onNavigate,
   collapsed = false,
+  showHistory = false,
+  inDrawer = false,
 }: {
   onNavigate?: () => void;
   collapsed?: boolean;
+  /** Only the visible desktop column or the open drawer hosts the chat list. */
+  showHistory?: boolean;
+  inDrawer?: boolean;
 }) {
   const preview = useDesignPreview();
   const nav = useRef<HTMLElement>(null);
@@ -177,6 +190,36 @@ export function SidebarNav({
       items: group.items.filter((item) => !item.permission || can(item.permission)),
     }))
     .filter((group) => !group.switcherOnly && !group.adminOnly && group.items.length > 0);
+
+  if (preview && !collapsed) {
+    const items = groups.flatMap((group) => group.items);
+    const hasChats = items.some((item) => item.labelKey === "chat");
+    const hasProjects = items.some((item) => item.labelKey === "allProjects");
+    return (
+      <div data-workspace-navigation>
+        <nav ref={nav} aria-label={t("primary")} data-workspace-destinations>
+          {items.map((item) => (
+            <NavLink key={item.href} item={item} onNavigate={onNavigate} />
+          ))}
+          <SidebarMore preview onNavigate={onNavigate} />
+        </nav>
+        {showHistory && hasChats ? (
+          <div data-workspace-history>
+            <WorkspaceChatList
+              showProjects={hasProjects}
+              onNavigate={onNavigate}
+              inDrawer={inDrawer}
+            />
+          </div>
+        ) : hasProjects && !hasChats ? (
+          <div data-workspace-projects>
+            <span>{t("projects")}</span>
+            <ProjectRows collapsed={false} onNavigate={onNavigate} />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <nav
@@ -328,6 +371,8 @@ export function navigationCollapsed({
 
 export function AppSidebar() {
   const responsive = useResponsiveChatShell();
+  const wide = useWideScreen();
+  const drawerOpen = useSidebarStore((state) => state.isOpen);
   const t = useTranslations("nav");
   // The stored value only after mount. `persist` reads `localStorage`
   // synchronously, so the browser's first render already knows the column was
@@ -429,7 +474,7 @@ export function AppSidebar() {
         )}
       </div>
       <SidebarShell collapsed={collapsed}>
-        <SidebarNav collapsed={collapsed} />
+        <SidebarNav collapsed={collapsed} showHistory={wide && !drawerOpen} />
       </SidebarShell>
     </aside>
   );

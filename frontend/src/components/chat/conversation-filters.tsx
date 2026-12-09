@@ -70,6 +70,7 @@ interface ConversationFiltersProps {
   onViewChange: (view: "active" | "archived") => void;
   /** Favourites, unread and projects as bands, or one list by recency. */
   grouped: boolean;
+  fixedGrouping?: boolean;
   /** Absent while there is nobody signed in to keep the choice for. */
   onGroupedChange?: (grouped: boolean) => void;
   /** Open beside the button rather than under it - from the collapsed rail. */
@@ -112,6 +113,7 @@ export function ConversationFilters({
   view,
   onViewChange,
   grouped,
+  fixedGrouping = false,
   onGroupedChange,
   beside = false,
   compact = false,
@@ -289,15 +291,17 @@ export function ConversationFilters({
         <div className="space-y-3 border-t pt-3 text-[13px]">
           {/* How the list is laid out, beside what narrows it: a header icon of
               its own made five controls over one column of titles. */}
-          <label className="flex items-center justify-between gap-4">
-            {t("groupedView")}
-            <Switch
-              checked={grouped}
-              disabled={onGroupedChange === undefined}
-              onCheckedChange={(next) => onGroupedChange?.(next)}
-              aria-label={t("groupedView")}
-            />
-          </label>
+          {!fixedGrouping && (
+            <label className="flex items-center justify-between gap-4">
+              {t("groupedView")}
+              <Switch
+                checked={grouped}
+                disabled={onGroupedChange === undefined}
+                onCheckedChange={(next) => onGroupedChange?.(next)}
+                aria-label={t("groupedView")}
+              />
+            </label>
+          )}
           {/* A script's threads beside a person's: shown, labelled, and one
               switch from out of the way (#2122). */}
           <label className="flex items-center justify-between gap-4">

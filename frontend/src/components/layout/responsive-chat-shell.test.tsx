@@ -6,6 +6,7 @@ import {
   useRequiredChatWorkspace,
 } from "@/components/chat/chat-workspace-context";
 import { useSidebarStore } from "@/stores/sidebar-store";
+import { useThemeStore } from "@/stores/theme-store";
 import { ResponsiveChatShell, useResponsiveChatShell } from "./responsive-chat-shell";
 
 let pathname = "/chat";
@@ -67,10 +68,22 @@ function narrow(next: number) {
   });
 }
 afterEach(() => {
+  useThemeStore.setState({ designPreview: false });
   width = 1600;
   pathname = "/chat";
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+it("gives the combined preview pane room on chat and returns to the Classic rail", () => {
+  useThemeStore.setState({ designPreview: true });
+  mount();
+  narrow(1000);
+  expect(screen.getByTestId("rail")).toHaveTextContent("false");
+  expect(screen.getByRole("status")).toHaveTextContent("[true,false]");
+  narrow(785);
+  expect(screen.getByRole("status")).toHaveTextContent("[true,true]");
+  act(() => useThemeStore.getState().setDesignPreview(false));
+  expect(screen.getByTestId("rail")).toHaveTextContent("true");
 });
 
 it("gives up the conversation list before navigation and restores both without changing preferences", () => {

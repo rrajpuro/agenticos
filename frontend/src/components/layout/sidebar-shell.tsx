@@ -48,24 +48,31 @@ export function SidebarShell({
   const promotions = useContext(ConsolePromotionsContext);
   return (
     <>
-      <div className={cn("shrink-0 pt-1", collapsed ? "flex justify-center px-1 pb-2" : "px-3")}>
-        <OrganizationSwitcher collapsed={collapsed} onNavigate={onNavigate} />
-      </div>
-      <div className={cn("flex shrink-0 py-3", collapsed ? "justify-center px-1" : "px-3")}>
-        <Link
-          href="/chat?new=workspace"
-          onClick={onNavigate}
-          aria-label={collapsed ? t("newChat") : undefined}
-          title={collapsed ? t("newChat") : undefined}
+      <div data-workspace-toolbar className="contents">
+        <div
           className={cn(
-            buttonVariants({ variant: "secondary" }),
-            collapsed ? "size-10 p-0" : "w-full justify-start gap-2.5 px-3",
+            "min-w-0 shrink-0 pt-1",
+            collapsed ? "flex justify-center px-1 pb-2" : "px-3",
           )}
-          data-tour="chat-start"
         >
-          <SquarePen className="size-[18px]" strokeWidth={1.75} aria-hidden />
-          {!collapsed && t("newChat")}
-        </Link>
+          <OrganizationSwitcher collapsed={collapsed} onNavigate={onNavigate} />
+        </div>
+        <div className={cn("flex shrink-0 py-3", collapsed ? "justify-center px-1" : "px-3")}>
+          <Link
+            href="/chat?new=workspace"
+            onClick={onNavigate}
+            aria-label={collapsed ? t("newChat") : undefined}
+            title={collapsed ? t("newChat") : undefined}
+            className={cn(
+              buttonVariants({ variant: "secondary" }),
+              collapsed ? "size-10 p-0" : "w-full justify-start gap-2.5 px-3",
+            )}
+            data-tour="chat-start"
+          >
+            <SquarePen className="size-[18px]" strokeWidth={1.75} aria-hidden />
+            {!collapsed && t("newChat")}
+          </Link>
+        </div>
       </div>
       <div
         ref={destinations}

@@ -1,5 +1,6 @@
 "use client";
 
+import "./chat-preview.css";
 import { useResponsiveChatShell } from "@/components/layout/responsive-chat-shell";
 
 import { ProjectAvatar } from "@/components/projects/project-avatar";
@@ -16,9 +17,12 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useConversations } from "@/hooks";
+import { stripLocale } from "@/lib/active-route";
+import { useChatSessionAddress } from "./chat-session-address";
+import type { Project } from "@/types/projects";
 import { ConversationSearchDialog } from "@/components/chat/conversation-search-dialog";
 import { AgentPresenceRail, AgentPresenceSection } from "@/components/chat/agent-presence-section";
 import {
@@ -76,6 +80,8 @@ import {
   Users,
   Loader2,
   MoreVertical,
+  Plus,
+  FolderClosed,
   Pencil,
   Search,
   SearchX,
@@ -111,6 +117,8 @@ function sidebarLayout(value: string | null): SidebarLayout {
 }
 
 interface ConversationItemProps {
+  href?: string;
+  selectInPlace?: boolean;
   layout?: SidebarLayout;
   conversation: Conversation;
   isActive: boolean;
@@ -187,6 +195,8 @@ export function RenameConversationForm({
 }
 
 function ConversationItem({
+  href,
+  selectInPlace,
   layout = "workspace",
   conversation,
   isActive,
@@ -306,16 +316,29 @@ function ConversationItem({
         layout === "comfortable" && "my-1 gap-3 rounded-xl py-3",
         inSheet && "min-h-12 py-1",
       )}
-      onClick={onSelect}
+      onClick={href ? undefined : onSelect}
     >
-      <button
-        type="button"
-        aria-label={displayTitle}
-        aria-current={isActive ? "page" : undefined}
-        className="focus-visible:outline-ring absolute inset-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-      />
+      {href ? (
+        <Link
+          href={href}
+          onNavigate={(event) => {
+            if (selectInPlace) event.preventDefault();
+            onSelect();
+          }}
+          aria-label={displayTitle}
+          aria-current={isActive ? "page" : undefined}
+          className="focus-visible:outline-ring absolute inset-0 rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+        />
+      ) : (
+        <button
+          type="button"
+          aria-label={displayTitle}
+          aria-current={isActive ? "page" : undefined}
+          className="focus-visible:outline-ring absolute inset-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+        />
+      )}
       {/* Agent faces identify who took part; the title leads the text. */}
-      <span className="relative shrink-0">
+      <span className={cn("relative shrink-0", href && "pointer-events-none")}>
         {layout === "compact" && !inSheet ? (
           <MessageSquare className="text-muted-foreground size-4" aria-hidden />
         ) : agents.length > 0 || conversation.coding_agents?.length ? (
@@ -396,6 +419,15 @@ function ConversationItem({
           >
             {displayTitle}
           </span>
+          {href && conversation.is_favourite && (
+            <Star className="text-muted-foreground size-3 shrink-0" aria-label={t("favourites")} />
+          )}
+          {href && shared && (
+            <Users
+              className="text-muted-foreground size-3 shrink-0"
+              aria-label={t("sidebar.sharedHeading")}
+            />
+          )}
           {/* Opened by a script through an API key, not typed here (#2122). */}
           {conversation.origin === "api" && (
             <span className="border-border text-muted-foreground shrink-0 rounded border px-1 font-mono text-[10px] leading-4">
@@ -551,6 +583,9 @@ function ConversationItem({
 type ConversationView = "active" | "archived";
 
 interface ConversationListProps {
+  selectInPlace?: boolean;
+  embedded?: boolean;
+  showProjects?: boolean;
   flat?: boolean;
   layout?: SidebarLayout;
   conversations: Conversation[];
@@ -633,6 +668,7 @@ export function byAge(
 
 /** One band of the list: what heads it, and the threads under it. */
 interface Band {
+  project?: Project;
   key: string;
   heading: string | null;
   icon: "star" | "unread" | "shared" | "project" | "done" | null;
@@ -695,17 +731,52 @@ function useBands(
   shared: Conversation[] = [],
   groupProjects = true,
   flat = false,
+  embedded = false,
+  showProjects = true,
+  filtered = false,
 ): Band[] {
   const t = useTranslations("chat");
   const ts = useTranslations("chat.sidebar");
   // The names a project band is headed with. Every project the reader works in
   // fits one page; one they lost access to is headed generically by `byProject`.
-  const { projects } = useProjects({ limit: 100, enabled: !flat });
+  const { projects } = useProjects({ limit: 100, enabled: !flat && showProjects });
+  const tp = useTranslations("projects");
   const names = useMemo(
     () => new Map(projects.map((project) => [project.id, project.name])),
     [projects],
   );
   return useMemo((): Band[] => {
+    if (embedded && !isArchivedView && !flat) {
+      const all = [...new Map([...conversations, ...shared].map((row) => [row.id, row])).values()];
+      const { inProjects, outside } = showProjects
+        ? byProject(all, names, ts("unnamedProject"))
+        : { inProjects: [], outside: all };
+      const byKey = new Map(inProjects.map((band) => [band.key, band]));
+      if (showProjects) {
+        for (const project of projects) {
+          const key = `project:${project.id}`;
+          const band = byKey.get(key);
+          if (band) band.project = project;
+          else if (!filtered)
+            byKey.set(key, { key, heading: project.name, icon: "project", rows: [], project });
+        }
+      }
+      const projectGroups = [...byKey.values()];
+      return [
+        ...projectGroups.filter((band) => band.rows.length > 0),
+        ...(outside.length
+          ? [
+              {
+                key: "recent",
+                heading: showProjects ? tp("noProject") : null,
+                icon: null,
+                rows: outside,
+              },
+            ]
+          : []),
+        ...projectGroups.filter((band) => band.rows.length === 0),
+      ];
+    }
     if (flat) {
       const unique = new Map(
         [...conversations, ...(isArchivedView ? [] : shared)].map((row) => [row.id, row]),
@@ -803,6 +874,11 @@ function useBands(
     datedOrder,
     shared,
     names,
+    embedded,
+    showProjects,
+    projects,
+    tp,
+    filtered,
     t,
     ts,
     groupProjects,
@@ -858,6 +934,9 @@ function useBandFolds(bands: Band[], loaded: number, scroller: RefObject<HTMLEle
 }
 
 function ConversationList({
+  selectInPlace = false,
+  embedded = false,
+  showProjects = true,
   layout = "workspace",
   conversations = [],
   total,
@@ -883,6 +962,8 @@ function ConversationList({
 }: ConversationListProps) {
   const t = useTranslations("chat");
   const ts = useTranslations("chat.sidebar");
+  const tp = useTranslations("projects");
+  const pathname = stripLocale(usePathname());
   const [shareConversationId, setShareConversationId] = useState<string | null>(null);
   const inSheet = useContext(ConversationSheetContext);
   const savedScrollTop = useRef(0);
@@ -902,6 +983,9 @@ function ConversationList({
     shared,
     layout === "workspace",
     flat,
+    embedded,
+    showProjects,
+    isFiltered,
   );
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { isFolded, flip } = useBandFolds(bands, conversations.length, scrollerRef);
@@ -998,7 +1082,7 @@ function ConversationList({
             grouped list only - an agent waiting on you is not archive or a
             filter match, and a reader who wants one plain list of chats asked
             for no sections above it. */}
-        {onStartWith && !isArchivedView && !isFiltered && !flat && (
+        {onStartWith && !embedded && !isArchivedView && !isFiltered && !flat && (
           <AgentPresenceSection
             currentConversationId={currentConversationId}
             onOpenConversation={handleSelect}
@@ -1014,7 +1098,7 @@ function ConversationList({
               <Skeleton key={i} className="h-9 w-full rounded-md" />
             ))}
           </div>
-        ) : conversations.length === 0 && (shared?.length ?? 0) === 0 ? (
+        ) : conversations.length === 0 && (shared?.length ?? 0) === 0 && !bands.length ? (
           /* Three sentences, not one. "You have no conversations", "you have
              none archived" and "none of them match this filter" are three
              different situations, and the last one is the only one with an
@@ -1062,36 +1146,79 @@ function ConversationList({
                 {ts("counted", { count: total })}
               </p>
             )}
-            {bands.map(({ key, heading, icon, rows }) => (
-              <div key={key} className="space-y-0.5">
-                {heading !== null && (
-                  // A heading that folds its band away and opens it again; folded,
-                  // it says how many it holds, so nothing hidden goes unmentioned.
-                  <button
-                    type="button"
-                    aria-expanded={!isFolded(key)}
-                    onClick={() => flip(key)}
-                    className="group/band text-muted-foreground hover:text-foreground hover:bg-muted/60 flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-                  >
-                    {icon === "star" && <Star className="h-3.5 w-3.5" aria-hidden />}
-                    {icon === "unread" && <Inbox className="h-3.5 w-3.5" aria-hidden />}
-                    {icon === "shared" && <Users className="h-3.5 w-3.5" aria-hidden />}
-                    {icon === "done" && <WorkStatusIcon status="done" className="size-3.5" />}
-                    {icon === "project" && <ProjectAvatar name={heading} />}
-                    <span>{heading}</span>
-                    {/* Done keeps its count open too: it is the band people
-                        open to check how much they finished. */}
-                    {(isFolded(key) || icon === "done") && (
-                      <span className="text-muted-foreground/70 tabular-nums">{rows.length}</span>
-                    )}
-                    <ChevronDown
-                      className={cn(
-                        "ml-auto h-3.5 w-3.5 opacity-0 transition-[transform,opacity] group-hover/band:opacity-100 group-focus-visible/band:opacity-100",
-                        isFolded(key) && "-rotate-90 opacity-100",
+            {bands.map(({ key, heading, icon, rows, project }) => (
+              <div
+                key={key}
+                data-session-group={embedded ? key : undefined}
+                className="space-y-0.5"
+              >
+                {project ? (
+                  <div className="flex min-w-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => flip(key)}
+                      aria-expanded={!isFolded(key)}
+                      aria-label={project.name}
+                      className="touch-hit hover:bg-control grid size-7 shrink-0 place-items-center rounded-md"
+                    >
+                      <ChevronDown
+                        className={cn("size-3.5", isFolded(key) && "-rotate-90")}
+                        aria-hidden
+                      />
+                    </button>
+                    <Link
+                      href={ROUTES.PROJECT_DETAIL(project.id)}
+                      aria-current={
+                        pathname === ROUTES.PROJECT_DETAIL(project.id) ? "page" : undefined
+                      }
+                      onNavigate={onNavigate}
+                      className="hover:text-foreground flex min-w-0 flex-1 items-center gap-2 rounded-sm py-1.5 text-xs font-medium"
+                    >
+                      <FolderClosed className="size-3.5 shrink-0" aria-hidden />
+                      <span className="truncate">{project.name}</span>
+                    </Link>
+                    {project.can_use &&
+                      !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
+                        <Link
+                          href={ROUTES.PROJECT_CHAT(project.id)}
+                          onNavigate={onNavigate}
+                          aria-label={tp("newChatIn", { name: project.name })}
+                          className="touch-hit hover:bg-control grid size-7 shrink-0 place-items-center rounded-md"
+                        >
+                          <Plus className="size-3.5" aria-hidden />
+                        </Link>
                       )}
-                      aria-hidden
-                    />
-                  </button>
+                  </div>
+                ) : (
+                  heading !== null && (
+                    // A heading that folds its band away and opens it again; folded,
+                    // it says how many it holds, so nothing hidden goes unmentioned.
+                    <button
+                      type="button"
+                      aria-expanded={!isFolded(key)}
+                      onClick={() => flip(key)}
+                      className="group/band text-muted-foreground hover:text-foreground hover:bg-muted/60 flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                    >
+                      {icon === "star" && <Star className="h-3.5 w-3.5" aria-hidden />}
+                      {icon === "unread" && <Inbox className="h-3.5 w-3.5" aria-hidden />}
+                      {icon === "shared" && <Users className="h-3.5 w-3.5" aria-hidden />}
+                      {icon === "done" && <WorkStatusIcon status="done" className="size-3.5" />}
+                      {icon === "project" && <ProjectAvatar name={heading} />}
+                      <span>{heading}</span>
+                      {/* Done keeps its count open too: it is the band people
+                        open to check how much they finished. */}
+                      {(isFolded(key) || icon === "done") && (
+                        <span className="text-muted-foreground/70 tabular-nums">{rows.length}</span>
+                      )}
+                      <ChevronDown
+                        className={cn(
+                          "ml-auto h-3.5 w-3.5 opacity-0 transition-[transform,opacity] group-hover/band:opacity-100 group-focus-visible/band:opacity-100",
+                          isFolded(key) && "-rotate-90 opacity-100",
+                        )}
+                        aria-hidden
+                      />
+                    </button>
+                  )
                 )}
                 {/* Kept in the page while folded, as the navigation's groups are,
                     so folding and opening slide rather than jump; inert and
@@ -1109,7 +1236,17 @@ function ConversationList({
                         key={conversation.id}
                         conversation={conversation}
                         isActive={conversation.id === currentConversationId}
-                        onSelect={() => handleSelect(conversation.id)}
+                        href={
+                          embedded
+                            ? `${ROUTES.CHAT}?id=${encodeURIComponent(conversation.id)}`
+                            : undefined
+                        }
+                        selectInPlace={selectInPlace}
+                        onSelect={
+                          embedded && !selectInPlace
+                            ? () => onNavigate?.()
+                            : () => handleSelect(conversation.id)
+                        }
                         onDelete={() => onDelete(conversation.id)}
                         onArchive={() => onArchive(conversation.id)}
                         onUnarchive={() => onUnarchive(conversation.id)}
@@ -1148,13 +1285,52 @@ interface ConversationSidebarProps {
   className?: string;
 }
 
-export function ConversationSidebar({ className }: ConversationSidebarProps) {
+export function WorkspaceChatList({
+  inDrawer = false,
+  showProjects,
+  onNavigate,
+}: {
+  showProjects: boolean;
+  inDrawer?: boolean;
+  onNavigate?: () => void;
+}) {
+  const onChat = stripLocale(usePathname()) === ROUTES.CHAT;
+  return (
+    <ConversationSheetContext.Provider value={inDrawer}>
+      <ConversationSidebarContent
+        key={onChat ? "chat" : "workspace"}
+        embedded
+        showProjects={showProjects}
+        onChat={onChat}
+        onNavigate={onNavigate}
+      />
+    </ConversationSheetContext.Provider>
+  );
+}
+
+export function ConversationSidebar(props: ConversationSidebarProps) {
+  return <ConversationSidebarContent {...props} />;
+}
+
+function ConversationSidebarContent({
+  className,
+  embedded = false,
+  showProjects = true,
+  onChat = true,
+  onNavigate,
+}: ConversationSidebarProps & {
+  embedded?: boolean;
+  showProjects?: boolean;
+  onChat?: boolean;
+  onNavigate?: () => void;
+}) {
+  const router = useRouter();
   const ts = useTranslations("chat.sidebar");
   const tc = useTranslations("common");
   const automatic = useResponsiveChatShell()?.collapseConversations ?? false;
   const userId = useAuthStore((state) => state.user?.id);
   const grouped = useChatListPreferencesStore((state) =>
-    userId ? (state.groupedByUser[userId] ?? true) : true,
+    embedded || !userId ? true : (state.groupedByUser[userId] ?? true),
   );
   const setGrouped = useChatListPreferencesStore((state) => state.setGrouped);
   const reader = userId ?? "";
@@ -1182,25 +1358,26 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
   // somebody was reading rather than on the default one. Written with
   // `setUrlParam` - a `replaceState`, like `?id=` beside it - because a router
   // navigation per keystroke would re-render the whole chat.
-  const searchParams = useSearchParams();
+  const params = useSearchParams();
+  const param = (key: string) => (onChat ? params.get(key) : null);
   const [view, setView] = useState<ConversationView>(
-    searchParams.get("view") === "archived" ? "archived" : "active",
+    param("view") === "archived" ? "archived" : "active",
   );
   const [agentId, setAgentId] = useState<string | null>(() => {
-    const filter = searchParams.get("agent");
+    const filter = param("agent");
     // Older Inbox notifications used the starter slug to address the composer.
     return filter === "agenticos" ? null : filter;
   });
   // Hidden unless asked for: an organization key's runs open a conversation
   // each, and a script calling the API every minute buried the chats a person
   // came here for. `?api=show` brings them back.
-  const [hideApi, setHideApi] = useState(searchParams.get("api") !== "show");
+  const [hideApi, setHideApi] = useState(param("api") !== "show");
   const [sort, setSort] = useState<ConversationSort>(() => {
-    const fromUrl = searchParams.get("sort");
+    const fromUrl = param("sort");
     return isConversationSort(fromUrl) ? fromUrl : DEFAULT_SORT;
   });
   const [workStatus, setWorkStatus] = useState<BoardColumn | null>(() => {
-    const fromUrl = searchParams.get("status");
+    const fromUrl = param("status");
     return BOARD_COLUMNS.find((column) => column === fromUrl) ?? null;
   });
 
@@ -1253,11 +1430,11 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
     if (view === "active" && grouped) void projectList.fetchMoreConversations();
   }, [fetchMoreConversations, projectList.fetchMoreConversations, view, grouped]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void fetchConversations(controller.signal);
-    return () => controller.abort();
-  }, [fetchConversations]);
+  useChatSessionAddress(!embedded, {
+    fetchConversations,
+    currentConversationId,
+    selectConversation,
+  });
 
   // Only on the plain active list: an agent or status filter narrows the
   // reader's own threads, and a shared band beside it would ignore that filter.
@@ -1268,41 +1445,32 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
   const leaveShared = useLeaveSharedConversation();
   const leave = async (id: string) => {
     // A thread left while it is open is one the reader can no longer read.
-    if ((await leaveShared(id)) && id === currentConversationId) startNewChat();
+    if ((await leaveShared(id)) && id === currentConversationId) startNewChat(null, onChat);
   };
 
-  // A link to another thread followed from this page - the inbox's "answered
-  // while you were away" - is a same-page navigation: nothing remounts, so the
-  // effect above never sees the new `?id=`, and the address said one thread while
-  // the chat showed another. Acted on only when the address moves, and only when
-  // it disagrees: a thread picked here writes `?id=` after it is already open.
-  const linkedId = searchParams.get("id");
-  const lastLinked = useRef(linkedId);
-  useEffect(() => {
-    if (lastLinked.current === linkedId) return;
-    lastLinked.current = linkedId;
-    if (linkedId !== null && linkedId !== currentConversationId) void selectConversation(linkedId);
-  }, [linkedId, currentConversationId, selectConversation]);
+  const writeFilter = (key: string, value: string | null) => {
+    if (onChat) setUrlParam(key, value);
+  };
 
   const changeView = (next: ConversationView) => {
     setView(next);
-    setUrlParam("view", next === "active" ? null : next);
+    writeFilter("view", next === "active" ? null : next);
   };
   const changeAgent = (next: string | null) => {
     setAgentId(next);
-    setUrlParam("agent", next);
+    writeFilter("agent", next);
   };
   const changeSort = (next: ConversationSort) => {
     setSort(next);
-    setUrlParam("sort", next === DEFAULT_SORT ? null : next);
+    writeFilter("sort", next === DEFAULT_SORT ? null : next);
   };
   const changeHideApi = (next: boolean) => {
     setHideApi(next);
-    setUrlParam("api", next ? null : "show");
+    writeFilter("api", next ? null : "show");
   };
   const changeWorkStatus = (next: BoardColumn | null) => {
     setWorkStatus(next);
-    setUrlParam("status", next);
+    writeFilter("status", next);
   };
   const clearFilters = () => {
     changeAgent(null);
@@ -1311,8 +1479,11 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
     changeHideApi(true);
   };
 
-  const layout = sidebarLayout(searchParams.get("sidebar"));
+  const layout = embedded ? "workspace" : sidebarLayout(param("sidebar"));
   const listProps = {
+    selectInPlace: embedded && onChat,
+    embedded,
+    showProjects,
     layout,
     conversations: rows,
     total: total + (view === "active" && grouped ? projectList.total : 0),
@@ -1323,10 +1494,10 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
     // nothing a reader could see.
     isFiltered: agentId !== null || workStatus !== null,
     onClearFilters: clearFilters,
-    currentConversationId,
+    currentConversationId: onChat ? currentConversationId : null,
     isLoading: isLoading || (view === "active" && grouped && projectList.isLoading),
     onSelect: selectConversation,
-    onDelete: deleteConversation,
+    onDelete: (id: string) => deleteConversation(id, onChat),
     onArchive: archiveConversation,
     onUnarchive: unarchiveConversation,
     onFavourite: setFavourite,
@@ -1355,6 +1526,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
       view={view}
       onViewChange={changeView}
       grouped={grouped}
+      fixedGrouping={embedded}
       onGroupedChange={userId ? (next) => setGrouped(userId, next) : undefined}
       onBoardNavigate={onBoardNavigate}
       compact
@@ -1436,11 +1608,56 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
         }
       }}
       onSelect={(id) => {
-        selectConversation(id);
-        close();
+        if (embedded) {
+          if (onChat) void selectConversation(id);
+          else router.push(`${ROUTES.CHAT}?id=${encodeURIComponent(id)}`);
+          onNavigate?.();
+        } else {
+          void selectConversation(id);
+          close();
+        }
       }}
     />
   );
+
+  if (embedded)
+    return (
+      <section
+        data-workspace-chat-list
+        aria-label={ts("title")}
+        className="flex min-h-0 flex-1 flex-col"
+      >
+        <div className="flex items-center justify-between gap-1 px-3 py-1">
+          <h2 className="truncate text-xs font-medium">{ts("title")}</h2>
+          <div className="flex items-center gap-0.5">
+            <IconButton
+              size="icon"
+              aria-label={ts("searchLabel")}
+              title={ts("searchLabel")}
+              onClick={() => setSearchOpen(true)}
+              className={HEADER_ICON}
+            >
+              <Search />
+            </IconButton>
+            {filters(onNavigate)}
+            <IconButton
+              asChild
+              size="icon"
+              aria-label={ts("board")}
+              title={ts("board")}
+              className={HEADER_ICON}
+            >
+              <Link href={ROUTES.CHAT_BOARD} onNavigate={onNavigate}>
+                <SquareKanban />
+              </Link>
+            </IconButton>
+          </div>
+        </div>
+        {sharedNotice}
+        <ConversationList {...listProps} onNavigate={onNavigate} />
+        {searchDialog}
+      </section>
+    );
 
   return (
     <>
